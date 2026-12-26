@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dreh</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dreh">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181716" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Open Sans";src:url(OpenSans-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(JetBrainsMono-latin.woff2) format("woff2");font-weight:100 800;font-display:swap}
+
+:root{--paper:#F6F4F1;--card:#fff;--ink:#2D2D2D;--mute:#6A6762;--line:#DEDAD4;--red:#8B1818;--redtext:#8B1818;--onred:#fff;--soft:#F1E4E2;--ok:#2F6B45;--hak:#fff;--sans:"Open Sans",-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--paper:#181716;--card:#232120;--ink:#F1EEEA;--mute:#A8A39C;--line:#3A3735;--red:#A92525;--redtext:#F09A92;--onred:#fff;--soft:#3A2220;--ok:#86C79D;--hak:#181716}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--sans);padding:0 0 calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--redtext);outline-offset:2px}
+h1,h2,p{margin:0}
+header{position:sticky;top:0;z-index:5;background:var(--paper);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-size:19px;font-weight:700;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zahl{font:600 14px var(--mono);white-space:nowrap}
+.streifen{display:flex;gap:3px;margin-top:9px}
+.streifen button{height:22px;padding:7px 0;min-width:10px}
+.streifen i{display:block;height:8px;background:var(--line);border-radius:2px;overflow:hidden}
+.streifen b{display:block;height:100%;background:var(--red)}
+.filter{display:flex;gap:8px;margin-top:4px}
+.filter button{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;font-size:14px;font-weight:600;background:var(--card)}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+main{padding:6px 16px 24px;max-width:720px;margin:0 auto}
+section{margin-top:22px;scroll-margin-top:140px}
+.kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+h2{font-size:17px;font-weight:700;line-height:1.25}
+.kopf small{font:600 13px var(--mono);color:var(--mute);white-space:nowrap}
+.kam{font-size:14px;color:var(--mute);margin:-4px 0 8px}
+.warn{background:var(--soft);border-radius:8px;padding:9px 12px;font-size:14px;font-weight:600;margin-bottom:8px}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.z{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.z:first-child{border-top:0}
+.hak{flex:1;min-width:0;display:flex;gap:12px;padding:13px 4px 13px 12px;min-height:58px;align-items:flex-start}
+.box{flex:none;width:28px;height:28px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center;margin-top:0}
+.box svg{width:18px;height:18px;opacity:0;color:var(--hak)}
+.pf .box{border-color:var(--red)}
+.ok .box{background:var(--ok);border-color:var(--ok)}
+.ok .box svg{opacity:1}
+.txt{min-width:0;flex:1}
+.ti{display:block;font-weight:600;overflow-wrap:anywhere}
+.de{display:block;font-size:14px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.mm{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.ok .ti{text-decoration:line-through;text-decoration-thickness:1px;color:var(--mute);font-weight:400}
+.ok .mm{color:var(--mute)}
+.pb{display:inline-block;font-size:12.5px;font-weight:700;color:var(--redtext);margin-bottom:1px}
+.no{display:block;font-size:14px;margin-top:5px;padding-left:9px;border-left:3px solid var(--red);overflow-wrap:anywhere}
+.mehr{flex:none;width:52px;display:grid;place-items:center;color:var(--mute)}
+.mehr svg{width:22px;height:22px}
+.schritt .ti{font-weight:400}
+.fuss{font-size:14px;font-weight:600;margin-top:8px;color:var(--redtext)}
+.fuss.gut{color:var(--ok)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:58px;text-align:center;font-size:12.5px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav svg{width:23px;height:23px}
+nav button[aria-current=page]{color:var(--redtext)}
+.zeit{display:flex;gap:14px;padding:13px 14px;border-top:1px solid var(--line)}
+.zeit:first-child{border-top:0}
+.zeit b{font:600 15px/1.5 var(--mono)}
+.zeit.jetzt{background:var(--soft)}
+.zeit em{font-style:normal;font-weight:700;color:var(--redtext);margin-left:6px}
+.info{padding:13px 14px;border-top:1px solid var(--line);font-size:15px}
+.info:first-child{border-top:0}
+.kn{display:block;width:100%;min-height:50px;border-radius:10px;font-weight:700;text-align:center;padding:10px 14px;margin-top:10px;background:var(--red);color:var(--onred)}
+.kn.leise{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.kn.weg{background:none;color:var(--redtext)}
+.hin{font-size:14px;color:var(--mute);margin-top:8px}
+textarea,input[type=text],input[type=date],input[type=number]{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px;font-size:16px;min-height:48px;-webkit-appearance:none;appearance:none}
+textarea{min-height:104px;resize:vertical;display:block}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+.dreh{display:flex;align-items:center;border-top:1px solid var(--line)}
+.dreh:first-child{border-top:0}
+.dreh button{flex:1;padding:13px 14px;min-height:58px}
+.dreh .an .ti::after{content:" (geöffnet)";color:var(--redtext);font-size:14px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:90vh;background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.blatt{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.blatt h2{font-size:19px;margin-bottom:4px}
+.paar{display:flex;gap:12px}.paar>div{flex:1;min-width:0}
+.st{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.st button{width:50px;height:50px;text-align:center;font-size:24px;line-height:1}
+.st output{flex:1;text-align:center;font:600 18px var(--mono)}
+.rech{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:16px}
+.rech label{margin-top:10px}
+.leer{padding:36px 4px 8px}
+.leer h2{font-size:22px;margin-bottom:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--paper);border-radius:10px;padding:13px 16px;font-size:15px;z-index:9;display:none}
+</style>
+</head>
+<body>
+<header id="kopf"></header>
+<main id="inhalt"></main>
+<nav id="nav" aria-label="Bereiche"></nav>
+<dialog id="blatt" aria-label="Details"></dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var IC={hak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+stift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+shots:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10h18v10H3zM3 10l1-5 17-1v6M9 5l-2 5M15 4.500l-2 5.500"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 19l2 2 3-3M12 7h9M12 14h9M12 20h9"/></svg>',
+zeit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>',
+mehr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>'};
+
+/* ---------- Speicher ---------- */
+var KEY="drehapp_v1",speicherOk=true;
+function laden(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function sichern(){try{localStorage.setItem(KEY,JSON.stringify(db));speicherOk=true}catch(e){speicherOk=false}}
+var db=laden()||{v:1,cur:null,projs:[],own:[],hid:[]};
+var ui={tab:"shots",filter:"alle",edit:false};
+function P(){return db.projs.find(function(p){return p.id===db.cur})||null}
+
+/* ---------- Shotliste lesen ---------- */
+var TECH=/(\d+\s*mm\b|\bGimbal\b|\bStativ\b|\bPocket\b|\bA7S\s?(3|III)\b|\bZV-?E1\b|\bDrohne\b)/i;
+function gross(s){var b=s.replace(/[^A-Za-zÄÖÜäöüß]/g,"");return b.length>3&&b===b.toUpperCase()}
+function lies(text){
+  var r={band:"",song:"",bloecke:[],zeiten:[],infos:[],mit:[]},b=null,art="",info=null,keys={};
+  text.replace(/\r/g,"").split("\n").forEach(function(roh){
+    var l=roh.replace(/^\s*(?:[-*•◦]\s*)?(?:\[[ xX]?\]\s*|[☐☑☒✓✔]\s*)?/,"").trim();
+    if(!l)return;
+    if(!r.band&&!r.bloecke.length&&/\||„/.test(l)&&!/^\d+\s*·/.test(l)){
+      var t=l.split("|")[0].trim(),m=t.match(/^(.*?)\s*[–-]\s*[„"](.+?)[“”"]\s*$/);
+      r.band=m?m[1]:t;r.song=m?m[2]:"";return}
+    var h=l.match(/^(\d+)\s*·\s*(.+)$/);
+    if(h&&gross(h[2].split("·")[0].replace(/„.*?“/g,""))){
+      var s=h[2].split(/\s+·\s+/);
+      b={nr:h[1],titel:s[0],zusatz:s.slice(1).join(" · "),shots:[]};r.bloecke.push(b);art="shots";return}
+    if(!/^[★▶]/.test(l)&&gross(l.split(/\s+–\s+/)[0])&&l.indexOf(" · ")<0&&l.length<70){
+      if(/^ZEITPLAN|^ABLAUF/.test(l)){art="zeit";r.zeitTitel=l}
+      else if(/A-ROLL|B-ROLL/.test(l)){b={nr:"",titel:l,zusatz:"",shots:[]};r.bloecke.push(b);art="shots"}
+      else{art="info";info={titel:l,zeilen:[]};r.infos.push(info)}
+      return}
+    var z=l.match(/^(\d{1,2}[:.]\d{2})\s+(.+)$/);
+    if(art==="zeit"&&z){r.zeiten.push({t:z[1].replace(".",":").padStart(5,"0"),x:z[2]});return}
+    if(art==="info"){
+      var teile=l.split(/\s+·\s+/);
+      if(/MITNEHMEN|PACKLISTE/.test(info.titel)&&teile.length>2)r.mit=r.mit.concat(teile);
+      else info.zeilen.push(l);
+      return}
+    if(!b){b={nr:"",titel:"Einstellungen",zusatz:"",shots:[]};r.bloecke.push(b);art="shots"}
+    b.shots.push(zeile(l,keys));
+  });
+  var alle=[].concat.apply([],r.bloecke.map(function(x){return x.shots})),mitT=alle.filter(function(x){return x.tech}).length;
+  if(mitT<alle.length/2)alle.forEach(function(x){x.schritt=false});
+  r.infos=r.infos.filter(function(i){return i.zeilen.length});
+  return r}
+function zeile(l,keys){
+  var o={roh:l,pf:false,pb:""},x=l;
+  if(/^★/.test(x)){o.pf=true;x=x.replace(/^★\s*/,"")}
+  var m=x.match(/^▶\s*(?:(LIPPENSYNCHRON|IM TAKT)\s*·?\s*)?/);
+  if(m){o.pb=m[1]==="IM TAKT"?"Im Takt spielen":m[1]?"Lippensynchron":"Mit Playback";x=x.slice(m[0].length)}
+  var t=x.split(/\s+·\s+/),i=t.findIndex(function(s,n){return n>0&&TECH.test(s)});
+  o.titel=(i>0?t.slice(0,i):t.slice(0,1)).join(" · ");
+  o.tech=i>0?t[i]:"";o.bild=(i>0?t.slice(i+1):t.slice(1)).join(" · ");
+  o.schritt=!o.tech&&!o.pf&&!o.pb;
+  var f=l.match(/(\d+(?:,\d+)?)\s*mm(?:\s+aus\s+(\d+(?:,\d+)?)\s*m)?/);
+  if(f){o.mm=zahl(f[1]);o.m=f[2]?zahl(f[2]):null}
+  var k=l.toLowerCase().replace(/[^a-z0-9äöüß]/g,"");keys[k]=(keys[k]||0)+1;
+  o.key=k+(keys[k]>1?"#"+keys[k]:"");
+  return o}
+function zahl(s){return parseFloat(String(s).replace(",","."))}
+function de(n,s){return n.toFixed(s).replace(".",",")}
+var cache={};
+function L(p){var c=cache[p.id];if(!c||c.src!==p.src)c=cache[p.id]={src:p.src,l:lies(p.src)};return c.l}
+
+/* ---------- Checkliste ---------- */
+var STD=[
+["Am Vortag",[["Alle Akkus laden: Kameras, Pocket, Gimbal, Licht"],["Speicherkarten leeren, aber erst nach der Sicherung"],["Playback mit Einzähler aufs Handy laden"],["Verträge ausdrucken",/vertr[äa]g/i]]],
+["Kamera",[["A7S III mit 24–105 mm"],["ZV-E1 mit Sigma 24–70 mm"],["Osmo Pocket 4P",/pocket/i],["Gimbal",/gimbal/i],["Zwei Stative",/stativ/i],["Speicherkarten",/speicherkart/i],["Kamera-Akkus"],["Drohne, falls geplant",/drohne/i]]],
+["Licht und Set",[["Forza 500 mit Softbox",/forza 500/i],["Forza 300",/forza 300/i],["Lautsprecher fürs Playback",/lautsprecher/i],["Mattierungspuder",/puder/i],["Verträge und Kugelschreiber",/vertr[äa]g/i]]],
+["Vor der Heimfahrt",[["Verträge von allen unterschrieben"],["2 bis 3 Hochkant-Clips vom Dreh gefilmt"],["Gruppenfoto gemacht"],["Karten, Akkus und Stative eingepackt"],["Protokoll an den Videoschnitt geschickt"]]]];
+function gruppen(p){
+  var mit=L(p).mit,g=[];
+  STD.forEach(function(s,n){
+    if(n===1&&mit.length)g.push({t:"Für diesen Dreh",i:mit.map(function(x){return{k:"m:"+x,x:x}})});
+    g.push({t:s[0],i:s[1].filter(function(e){return db.hid.indexOf(e[0])<0&&!(n&&n<3&&e[1]&&mit.some(function(x){return e[1].test(x)}))}).map(function(e){return{k:"s:"+e[0],x:e[0],std:1}})})});
+  if(db.own.length)g.splice(g.length-1,0,{t:"Eigene Punkte",i:db.own.map(function(o){return{k:"o:"+o.id,x:o.x,own:o.id}})});
+  return g.filter(function(x){return x.i.length})}
+
+/* ---------- Zahlen ---------- */
+function stand(p){
+  var a={pf:0,pfOk:0,n:0,ok:0};
+  L(p).bloecke.forEach(function(b){b.shots.forEach(function(s){if(s.schritt)return;a.n++;var d=!!p.done[s.key];if(d)a.ok++;if(s.pf){a.pf++;if(d)a.pfOk++}})});
+  return a}
+function uhr(ts){var d=new Date(ts);return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function tag(iso){if(!iso)return"";var a=iso.split("-"),d=new Date(+a[0],a[1]-1,+a[2]);return["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]+", "+a[2]+"."+a[1]+"."+a[0]}
+function heute(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function name(p){return p.band+(p.song?" – "+p.song:"")}
+
+/* ---------- Anzeige ---------- */
+function zeig(){
+  var p=P();kopf(p);
+  $("nav").innerHTML=p?[["shots","Shots"],["check","Checkliste"],["zeit","Ablauf"],["mehr","Drehs"]].map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+IC[t[0]]+t[1]+"</button>"}).join(""):"";
+  $("nav").style.display=p?"":"none";
+  $("inhalt").innerHTML=!p?start():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):drehs(p)}
+function kopf(p){
+  if(!p){$("kopf").innerHTML='<div class="top"><h1>Dreh</h1></div>';return}
+  var a=stand(p),h='<div class="top"><h1>'+esc(name(p))+'</h1>';
+  if(ui.tab==="shots"){
+    h+='<span class="zahl">'+(a.pf?"★ "+a.pfOk+"/"+a.pf:a.ok+"/"+a.n)+'</span></div><div class="streifen">';
+    L(p).bloecke.forEach(function(b,i){var s=b.shots.filter(function(x){return!x.schritt}),o=s.filter(function(x){return p.done[x.key]}).length;if(!s.length)return;
+      h+='<button data-a="spring" data-v="'+i+'" style="flex:'+s.length+'" aria-label="Zu '+esc(b.titel)+", "+o+" von "+s.length+'"><i><b style="width:'+(100*o/s.length)+'%"></b></i></button>'});
+    h+='</div><div class="filter">'+[["alle","Alle"],["offen","Offen"],["pflicht","Nur Pflicht ★"]].map(function(f){return'<button data-a="filter" data-v="'+f[0]+'" aria-pressed="'+(ui.filter===f[0])+'">'+f[1]+"</button>"}).join("")+"</div>"
+  }else h+=(p.date?'<span class="zahl">'+tag(p.date).slice(0,-4)+"</span>":"")+"</div>";
+  $("kopf").innerHTML=h}
+function shots(p){
+  var h="",da=0;
+  L(p).bloecke.forEach(function(b,i){
+    var alle=b.shots.filter(function(s){return!s.schritt}),ok=alle.filter(function(s){return p.done[s.key]}).length,
+    offen=alle.filter(function(s){return s.pf&&!p.done[s.key]}).length,pf=alle.filter(function(s){return s.pf}).length,
+    v=b.shots.filter(function(s){return ui.filter==="alle"||(ui.filter==="offen"?!p.done[s.key]:s.pf)});
+    if(!v.length)return;da++;
+    h+='<section id="b'+i+'"><div class="kopf"><h2>'+(b.nr?b.nr+". ":"")+esc(b.titel)+"</h2><small>"+ok+"/"+alle.length+"</small></div>";
+    if(b.zusatz)h+='<p class="kam">'+esc(b.zusatz)+"</p>";
+    if(/beide Kameras/i.test(b.zusatz))h+='<p class="warn">Vor jedem Take: Laufen beide Kameras?</p>';
+    h+='<div class="karte">'+v.map(function(s){return shot(p,s)}).join("")+"</div>";
+    if(pf)h+=offen?'<p class="fuss">Noch '+offen+(offen===1?" Pflicht-Einstellung":" Pflicht-Einstellungen")+" offen</p>":'<p class="fuss gut">Alles Pflicht erledigt</p>';
+    h+="</section>"});
+  return h||'<div class="leer"><h2>'+(ui.filter==="offen"?"Alles abgehakt":"Keine Einträge")+"</h2><p>"+(ui.filter==="offen"?"Vor der Heimfahrt noch kurz in die Checkliste schauen.":"In dieser Shotliste ist nichts mit ★ markiert.")+"</p></div>"}
+function shot(p,s){
+  var ok=p.done[s.key],m=p.meta[s.key]||{},n=[];
+  if(m.t)n.push(m.t+(m.t===1?" Take":" Takes"));if(m.b)n.push("bester: "+m.b);if(m.n)n.push(m.n);
+  return'<div class="z'+(s.pf?" pf":"")+(ok?" ok":"")+(s.schritt?" schritt":"")+'"><button class="hak" role="checkbox" aria-checked="'+!!ok+'" data-a="shot" data-v="'+esc(s.key)+'"><span class="box">'+IC.hak+'</span><span class="txt">'+
+  (s.pb?'<span class="pb">▶ '+s.pb+"</span>":"")+'<span class="ti">'+(s.pf?"★ ":"")+esc(s.titel)+"</span>"+
+  (s.tech||s.bild?'<span class="de">'+(s.tech?'<span class="mm">'+esc(s.tech)+"</span>":"")+(s.tech&&s.bild?"<br>":"")+esc(s.bild)+"</span>":"")+
+  (n.length?'<span class="no">'+esc(n.join(" · "))+"</span>":"")+'</span></button><button class="mehr" data-a="notiz" data-v="'+esc(s.key)+'" aria-label="Notiz zu '+esc(s.titel)+'">'+IC.stift+"</button></div>"}
+function check(p){
+  return gruppen(p).map(function(g){
+    var o=g.i.filter(function(i){return p.pack[i.k]}).length;
+    return'<section><div class="kopf"><h2>'+g.t+"</h2><small>"+o+"/"+g.i.length+'</small></div><div class="karte">'+g.i.map(function(i){
+      return'<div class="z schritt'+(p.pack[i.k]?" ok":"")+'"><button class="hak" role="checkbox" aria-checked="'+!!p.pack[i.k]+'" data-a="pack" data-v="'+esc(i.k)+'"><span class="box">'+IC.hak+'</span><span class="txt"><span class="ti">'+esc(i.x)+"</span></span></button>"+
+      (ui.edit&&(i.std||i.own)?'<button class="mehr" data-a="packweg" data-v="'+esc(i.k)+'" aria-label="'+esc(i.x)+' entfernen">✕</button>':"")+"</div>"}).join("")+"</div></section>"}).join("")+
+  '<section>'+(ui.edit?'<h2>Punkt hinzufügen</h2><label for="neu">Bleibt auch für künftige Drehs in der Liste</label><input type="text" id="neu" autocomplete="off" enterkeyhint="done"><button class="kn leise" data-a="packneu">Hinzufügen</button>'+(db.hid.length?'<button class="kn weg" data-a="packalle">Entfernte Standardpunkte zurückholen</button>':""):"")+'<button class="kn leise" data-a="edit">'+(ui.edit?"Bearbeiten beenden":"Checkliste bearbeiten")+"</button></section>"}
+function ablauf(p){
+  var l=L(p),h="",jetzt=-1,u=uhr(Date.now());
+  if(p.date===heute())l.zeiten.forEach(function(z,i){if(z.t<=u)jetzt=i});
+  if(l.zeiten.length)h+='<section><h2>Zeitplan'+(p.date?" für "+tag(p.date):"")+"</h2>"+(/vorläufig/i.test(l.zeitTitel||"")?'<p class="kam" style="margin-top:2px">'+esc(l.zeitTitel.replace(/^ZEITPLAN\s*–\s*/,"").replace(/^v/,"V"))+"</p>":'<div style="height:8px"></div>')+'<div class="karte">'+l.zeiten.map(function(z,i){return'<div class="zeit'+(i===jetzt?" jetzt":"")+'"><b>'+z.t+"</b><span>"+esc(z.x)+(i===jetzt?"<em>jetzt</em>":"")+"</span></div>"}).join("")+"</div></section>";
+  l.infos.forEach(function(i){h+='<section><div class="kopf"><h2>'+esc(i.titel)+'</h2></div><div class="karte">'+i.zeilen.map(function(z){return'<p class="info">'+esc(z)+"</p>"}).join("")+"</div></section>"});
+  return h||'<div class="leer"><h2>Kein Zeitplan</h2><p>In dieser Shotliste steht keiner. Schreib ihn unter die Überschrift ZEITPLAN, zum Beispiel „14:15 Aufbau“, und füge die Liste neu ein.</p></div>'}
+function importfeld(){return'<label for="liste">Shotliste einfügen</label><textarea id="liste" placeholder="Text aus der Notiz kopieren und hier einsetzen"></textarea><label for="datum">Drehtag</label><input type="date" id="datum"><button class="kn" data-a="import">Dreh anlegen</button>'}
+function start(){return'<div class="leer"><h2>Noch kein Dreh angelegt</h2><p>Kopiere deine Shotliste aus den Notizen und füge sie hier ein. Aus ihr werden Einstellungen zum Abhaken, Checkliste und Zeitplan.</p></div>'+importfeld()}
+function drehs(p){
+  var a=stand(p);
+  return'<section><h2>Protokoll</h2><p class="hin" style="margin-top:4px">'+a.ok+" von "+a.n+" Einstellungen abgehakt. Das Protokoll enthält Uhrzeiten, Takes und deine Notizen für den Schnitt.</p>"+'<button class="kn" data-a="protokoll">Protokoll teilen</button></section>'+
+  '<section><div class="kopf"><h2>Deine Drehs</h2></div><div class="karte">'+db.projs.map(function(x){var s=stand(x);return'<div class="dreh"><button data-a="wahl" data-v="'+x.id+'"'+(x.id===p.id?' class="an"':"")+'><span class="ti">'+esc(name(x))+'</span><span class="de">'+(x.date?tag(x.date)+" · ":"")+s.ok+" von "+s.n+' Einstellungen</span></button></div>'}).join("")+"</div></section>"+
+  '<section><h2>Neuer Dreh</h2><p class="hin" style="margin-top:4px">Bei gleicher Band und gleichem Titel wird die Liste ersetzt. Häkchen und Notizen unveränderter Zeilen bleiben.</p>'+importfeld()+"</section>"+
+  '<section><h2>'+esc(name(p))+'</h2><label for="pdatum">Drehtag ändern</label><input type="date" id="pdatum" value="'+esc(p.date||"")+'"><button class="kn leise" data-a="reset">Alle Häkchen zurücksetzen</button><button class="kn weg" data-a="loeschen">Diesen Dreh löschen</button></section>'+
+  (speicherOk?"":'<p class="warn" style="margin-top:20px">Dieses Gerät speichert gerade nichts. Häkchen gehen beim Schließen verloren.</p>')}
+
+/* ---------- Notizblatt ---------- */
+function finde(p,k){var r=null;L(p).bloecke.forEach(function(b){b.shots.forEach(function(s){if(s.key===k)r=s})});return r}
+function notiz(k){
+  var p=P(),s=finde(p,k),m=p.meta[k]||{},d=$("blatt");if(!s)return;
+  d.innerHTML='<div class="blatt"><h2>'+esc(s.titel)+"</h2>"+(s.tech||s.bild?'<p class="de">'+esc([s.tech,s.bild].filter(Boolean).join(" · "))+"</p>":"")+
+  '<div class="paar"><div><label>Takes</label><div class="st"><button data-a="st" data-v="t-" aria-label="Ein Take weniger">−</button><output id="ot">'+(m.t||0)+'</output><button data-a="st" data-v="t+" aria-label="Ein Take mehr">+</button></div></div><div><label>Bester Take</label><div class="st"><button data-a="st" data-v="b-" aria-label="Voriger Take">−</button><output id="ob">'+(m.b||"–")+'</output><button data-a="st" data-v="b+" aria-label="Nächster Take">+</button></div></div></div>'+
+  '<label for="nt">Notiz für den Schnitt</label><textarea id="nt">'+esc(m.n||"")+"</textarea>"+
+  (s.mm&&s.m?'<div class="rech"><b>Ist der Platz anders?</b><p class="de">Geplant: '+de(s.mm,0)+" mm aus "+de(s.m,1).replace(",0","")+" m, das Bild ist dort "+de(s.m*36/s.mm,1)+" m breit und "+de(s.m*20.25/s.mm,1)+' m hoch.</p><label for="ab">Dein Abstand in Metern</label><input type="text" inputmode="decimal" id="ab" autocomplete="off"><p id="erg" class="hin" aria-live="polite">Abstand eintippen, dann steht hier die passende Brennweite.</p></div>':"")+
+  '<button class="kn" data-a="zu">Fertig</button></div>';
+  d.dataset.k=k;d.dataset.t=m.t||0;d.dataset.b=m.b||0;
+  if(d.showModal)d.showModal();else d.setAttribute("open","")}
+function blattSichern(){
+  var d=$("blatt"),p=P(),k=d.dataset.k,n=$("nt");if(!p||!k||!n)return;
+  var m={t:+d.dataset.t,b:+d.dataset.b,n:n.value.trim()};
+  if(m.t||m.b||m.n)p.meta[k]=m;else delete p.meta[k];sichern()}
+function rechne(){
+  var s=finde(P(),$("blatt").dataset.k),a=zahl($("ab").value),e=$("erg");
+  if(!(a>0)){e.textContent="Abstand eintippen, dann steht hier die passende Brennweite.";return}
+  var f=s.mm*a/s.m,r=Math.round(f),t="Für denselben Ausschnitt: "+r+" mm.";
+  if(r<24)t+=" Das geht sich mit deinen Sony-Objektiven nicht aus, sie beginnen bei 24 mm. Bei 24 mm ist das Bild "+de(a*1.5,1)+" m breit.";
+  else if(r>105)t+=" So lang ist keines deiner Objektive. Mit 105 mm brauchst du "+de(105*s.m/s.mm,1)+" m Abstand.";
+  else if(r>70)t+=" Das kann nur das 24–105 an der A7S III.";
+  e.textContent=t}
+
+/* ---------- Protokoll ---------- */
+function protokoll(p){
+  var a=stand(p),t="DREHPROTOKOLL "+name(p)+(p.date?"\nDrehtag: "+tag(p.date):"")+"\n"+a.ok+" von "+a.n+" Einstellungen, Pflicht "+a.pfOk+" von "+a.pf+"\nUhrzeit = Zeitpunkt des Abhakens\n",f=[];
+  L(p).bloecke.forEach(function(b){
+    t+="\n"+(b.nr?b.nr+" · ":"")+b.titel+"\n";
+    b.shots.forEach(function(s){
+      var m=p.meta[s.key]||{},ok=p.done[s.key];
+      if(s.schritt&&!m.n)return;
+      if(!ok&&s.pf)f.push(s.titel);
+      t+=(ok?"✓ "+uhr(ok):"– offen")+" "+(s.pf?"★ ":"")+(s.pb?"▶ ":"")+s.titel+(s.tech?" · "+s.tech:"")+"\n";
+      var n=[];if(m.t)n.push("Takes: "+m.t);if(m.b)n.push("bester Take: "+m.b);if(m.n)n.push(m.n);
+      if(n.length)t+="    → "+n.join(" · ").replace(/\n/g," ")+"\n"})});
+  if(f.length)t+="\nPFLICHT NICHT GEDREHT\n"+f.join("\n")+"\n";
+  return t}
+function teilen(){
+  var t=protokoll(P());
+  if(navigator.share)navigator.share({text:t}).catch(function(e){if(e.name!=="AbortError")kopie(t)});else kopie(t)}
+function kopie(t){
+  var ok=function(){toast("Protokoll kopiert. Du kannst es jetzt einfügen.")},alt=function(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();var g=false;try{g=document.execCommand("copy")}catch(e){}x.remove();g?ok():toast("Kopieren hat nicht geklappt.")};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,alt);else alt()}
+var tt;function toast(x){var e=$("toast");e.textContent=x;e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},3500)}
+
+/* ---------- Anlegen ---------- */
+function anlegen(src,date){
+  var l=lies(src),n=0;l.bloecke.forEach(function(b){n+=b.shots.length});
+  if(!n||(!l.band&&n<3))return null;
+  var band=l.band||"Dreh",alt=db.projs.find(function(p){return p.band===band&&p.song===l.song});
+  if(alt){alt.src=src;if(date)alt.date=date;db.cur=alt.id;alt._neu=false;return{p:alt,ersetzt:true,n:n}}
+  var p={id:"p"+Date.now().toString(36),band:band,song:l.song,date:date||"",src:src,done:{},meta:{},pack:{}};
+  db.projs.unshift(p);db.cur=p.id;return{p:p,n:n}}
+
+/* ---------- Bedienung ---------- */
+function toggle(o,k){if(o[k])delete o[k];else o[k]=Date.now()}
+document.addEventListener("click",function(ev){
+  var e=ev.target.closest("[data-a]");if(!e)return;var a=e.dataset.a,v=e.dataset.v,p=P(),y=window.scrollY;
+  if(a==="tab"){ui.tab=v;ui.edit=false;zeig();window.scrollTo(0,0);return}
+  if(a==="filter"){ui.filter=v;zeig();window.scrollTo(0,0);return}
+  if(a==="spring"){var z=$("b"+v);if(z)z.scrollIntoView({behavior:"smooth"});return}
+  if(a==="shot"){toggle(p.done,v);sichern();if(!speicherOk)toast("Achtung: Dieses Gerät speichert gerade nichts.");zeig();window.scrollTo(0,y);return}
+  if(a==="pack"){toggle(p.pack,v);sichern();zeig();window.scrollTo(0,y);return}
+  if(a==="packweg"){if(v.slice(0,2)==="s:")db.hid.push(v.slice(2));else db.own=db.own.filter(function(o){return"o:"+o.id!==v});sichern();zeig();window.scrollTo(0,y);toast("Entfernt, auch für künftige Drehs.");return}
+  if(a==="edit"){ui.edit=!ui.edit;zeig();window.scrollTo(0,ui.edit?0:y);if(ui.edit)toast("Mit ✕ entfernen, ganz unten Punkte hinzufügen.");return}
+  if(a==="packalle"){db.hid=[];sichern();zeig();return}
+  if(a==="packneu"){var x=$("neu").value.trim();if(x){db.own.push({id:Date.now().toString(36),x:x});sichern();zeig();window.scrollTo(0,y);toast("Hinzugefügt unter „Eigene Punkte“.")}return}
+  if(a==="notiz"){notiz(v);return}
+  if(a==="st"){var d=$("blatt"),k=v[0],w=Math.max(0,Math.min(99,+d.dataset[k]+(v[1]==="+"?1:-1)));d.dataset[k]=w;if(k==="b"&&w>+d.dataset.t){d.dataset.t=w;$("ot").textContent=w}if(k==="t"&&+d.dataset.b>w){d.dataset.b=w;$("ob").textContent=w||"–"}$("o"+k).textContent=k==="b"&&!w?"–":w;return}
+  if(a==="zu"){$("blatt").close();return}
+  if(a==="protokoll"){teilen();return}
+  if(a==="wahl"){db.cur=v;ui.tab="shots";sichern();zeig();window.scrollTo(0,0);return}
+  if(a==="import"){var r=anlegen($("liste").value,$("datum").value);if(!r){toast("Darin habe ich keine Einstellungen gefunden. Bitte die ganze Shotliste einfügen.");return}sichern();ui.tab="shots";ui.filter="alle";zeig();window.scrollTo(0,0);toast(r.ersetzt?"Liste ersetzt, Häkchen behalten.":"Dreh angelegt.");return}
+  if(a==="reset"){if(confirm("Alle Häkchen bei „"+name(p)+"“ zurücksetzen? Notizen bleiben.")){p.done={};p.pack={};sichern();zeig();toast("Zurückgesetzt.")}return}
+  if(a==="loeschen"){if(confirm("„"+name(p)+"“ mit allen Häkchen und Notizen löschen?")){db.projs=db.projs.filter(function(q){return q.id!==p.id});db.cur=db.projs[0]?db.projs[0].id:null;ui.tab="shots";sichern();zeig();window.scrollTo(0,0)}return}
+});
+document.addEventListener("input",function(e){if(e.target.id==="ab")rechne()});
+document.addEventListener("change",function(e){if(e.target.id==="pdatum"){P().date=e.target.value;sichern();zeig()}});
+$("blatt").addEventListener("close",function(){var y=window.scrollY;blattSichern();this.dataset.k="";zeig();window.scrollTo(0,y)});
+$("blatt").addEventListener("click",function(e){if(e.target===this)this.close()});
+document.addEventListener("visibilitychange",function(){if(document.hidden){if($("blatt").open)blattSichern()}else if(ui.tab==="zeit"&&!$("blatt").open)zeig()});
+if(window.SEED&&!db.projs.length){anlegen(SEED.src,SEED.date);sichern()}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!window.SEED)navigator.serviceWorker.register("sw.js").catch(function(){});
+sichern();zeig();
+</script>
+</body>
+</html>
