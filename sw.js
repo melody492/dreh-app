@@ -1,4 +1,4 @@
-const C="dreh-939db77b",F=["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "OpenSans-latin.woff2", "JetBrainsMono-latin.woff2"];
+const C="dreh-8bc64b86",F=["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "OpenSans-latin.woff2", "JetBrainsMono-latin.woff2"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("dreh-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).catch(()=>e.request.mode==="navigate"?caches.match("./"):Response.error())))});
