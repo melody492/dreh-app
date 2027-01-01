@@ -304,7 +304,7 @@ function tonPruef(){
   if(!tonKann())return;
   if(ton.lauf){ton.noch=true;return}
   ton.lauf=true;ton.noch=false;
-  tonLauf().catch(function(){}).then(function(){ton.lauf=false;ton.st=null;spielerZeig();tonStatus();if(ton.noch)tonPruef()})}
+  tonLauf().catch(function(){}).then(function(){ton.lauf=false;ton.st=null;spielerZeig();tonStatus();if(ton.noch)tonPruef();else if(ui.neu)neuLaden()})}
 async function tonLauf(){
   var cur=P(),liste=db.projs.slice().sort(function(a,b){return(a===cur?0:1)-(b===cur?0:1)}),brauch={};
   if(cur&&!tonInfo(cur)&&ton.id)tonSetz(null);
@@ -678,7 +678,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 var swr=null;
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!window.SEED){
   var hatte=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js").then(function(r){swr=r}).catch(function(){});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){swr=r;if(r.update)r.update().catch(function(){})}).catch(function(){});
   navigator.serviceWorker.addEventListener("controllerchange",function(){if(!hatte){hatte=true;return}neuLaden()})}
 sichern();zeig();
 if(syncDa()){var sc=null;try{sc=codeLies(localStorage.getItem(SKEY)||"")}catch(e){}if(sc){syncStart(sc);zeig()}}
