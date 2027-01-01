@@ -29,6 +29,10 @@ header{position:sticky;top:0;z-index:5;background:var(--paper);padding:calc(10px
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{font-size:19px;font-weight:700;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zahl{font:600 14px var(--mono);white-space:nowrap}
+.top h1{flex:1}
+.sy{flex:none;align-self:center;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.sy.warte{background:none;border:2px solid var(--redtext)}
+.code{font:600 17px var(--mono);letter-spacing:.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 12px;text-align:center;overflow-wrap:anywhere}
 .streifen{display:flex;gap:3px;margin-top:9px}
 .streifen button{height:22px;padding:7px 0;min-width:10px}
 .streifen i{display:block;height:8px;background:var(--line);border-radius:2px;overflow:hidden}
@@ -123,8 +127,130 @@ mehr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 /* ---------- Speicher ---------- */
 var KEY="drehapp_v1",speicherOk=true;
 function laden(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function sichern(){try{localStorage.setItem(KEY,JSON.stringify(db));speicherOk=true}catch(e){speicherOk=false}}
-var db=laden()||{v:1,cur:null,projs:[],own:[],hid:[]};
+function schreiben(){try{localStorage.setItem(KEY,JSON.stringify(db));speicherOk=true}catch(e){speicherOk=false}alt=JSON.parse(JSON.stringify(db))}
+function sichern(){stempeln();schreiben();syncBald()}
+var db=laden()||{v:1,cur:null,projs:[],own:[],hid:[]},alt=null;
+db.del=db.del||{};db.mt=db.mt||{};
+db.projs.forEach(function(p){p.done=p.done||{};p.meta=p.meta||{};p.pack=p.pack||{};if(!p.mt)p.mt={s:parseInt(String(p.id).slice(1),36)||0}});
+alt=JSON.parse(JSON.stringify(db));
+
+/* ---------- Abgleich: Aenderungszeiten und Zusammenfuehren ---------- */
+var FELD=[["done","d:"],["meta","m:"],["pack","k:"]];
+function sk(p){return p.band+"\u0001"+(p.song||"")}
+function gl(a,b){return JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b)}
+function stempeln(){
+  var t=Date.now(),o=alt||{projs:[],own:[],hid:[]},om={};
+  o.projs.forEach(function(q){om[q.id]=q});
+  db.projs.forEach(function(p){
+    var q=om[p.id];delete om[p.id];p.mt=p.mt||{};
+    if(!q){p.mt.s=t;if(p.date)p.mt.D=t;FELD.forEach(function(f){Object.keys(p[f[0]]).forEach(function(k){p.mt[f[1]+k]=t})});return}
+    if(p.src!==q.src)p.mt.s=t;
+    if((p.date||"")!==(q.date||""))p.mt.D=t;
+    FELD.forEach(function(f){var a=p[f[0]],b=q[f[0]]||{},ks={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){ks[k]=1});
+      Object.keys(ks).forEach(function(k){if(!gl(a[k],b[k]))p.mt[f[1]+k]=t})})});
+  Object.keys(om).forEach(function(id){db.del[sk(om[id])]=t});
+  if(!gl(db.own,o.own))db.mt.own=t;
+  if(!gl(db.hid,o.hid))db.mt.hid=t}
+function leer(x){return x===undefined||x===null||x===""}
+function neuer(ta,tb,a,b){
+  ta=ta||0;tb=tb||0;if(ta!==tb)return tb>ta;
+  if(!ta&&leer(a)!==leer(b))return leer(a);
+  return JSON.stringify(leer(b)?null:b)>JSON.stringify(leer(a)?null:a)}
+function ausfuhr(){
+  var r={v:1,projs:{},del:db.del,own:db.own,hid:db.hid,mt:db.mt};
+  db.projs.forEach(function(p){r.projs[sk(p)]={band:p.band,song:p.song||"",src:p.src,date:p.date||"",done:p.done,meta:p.meta,pack:p.pack,mt:p.mt}});
+  return r}
+function mischen(r){
+  if(!r||r.v!==1)return false;
+  var ge=false,lm={};
+  db.projs.forEach(function(p){lm[sk(p)]=p});
+  Object.keys(r.del||{}).forEach(function(k){if((r.del[k]||0)>(db.del[k]||0)){db.del[k]=r.del[k];ge=true}});
+  Object.keys(r.projs||{}).forEach(function(k){
+    var q=r.projs[k],qm=q.mt||{},p=lm[k];
+    if(!p){
+      if((db.del[k]||0)>=(qm.s||0))return;
+      p={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),band:q.band,song:q.song||"",date:"",src:"",done:{},meta:{},pack:{},mt:{}};
+      db.projs.push(p);lm[k]=p;ge=true}
+    var pm=p.mt;
+    if(neuer(pm.s,qm.s,p.src,q.src)){p.src=q.src;ge=true}
+    if((qm.s||0)>(pm.s||0)){pm.s=qm.s;ge=true}
+    if(neuer(pm.D,qm.D,p.date,q.date)){p.date=q.date||"";ge=true}
+    if((qm.D||0)>(pm.D||0)){pm.D=qm.D;ge=true}
+    FELD.forEach(function(f){
+      var a=p[f[0]],b=q[f[0]]||{},ks={};
+      Object.keys(b).forEach(function(x){ks[x]=1});
+      Object.keys(qm).forEach(function(x){if(x.slice(0,2)===f[1])ks[x.slice(2)]=1});
+      Object.keys(ks).forEach(function(x){
+        var ta=pm[f[1]+x],tb=qm[f[1]+x];
+        if(neuer(ta,tb,a[x],b[x])){if(leer(b[x]))delete a[x];else a[x]=b[x];ge=true}
+        if((tb||0)>(ta||0)){pm[f[1]+x]=tb;ge=true}})})});
+  var vor=db.projs.length;
+  db.projs=db.projs.filter(function(p){return!((db.del[sk(p)]||0)>=(p.mt.s||0))});
+  if(db.projs.length!==vor)ge=true;
+  var rm=r.mt||{};
+  ["own","hid"].forEach(function(f){
+    if(neuer(db.mt[f],rm[f],db[f],r[f]||[])){db[f]=r[f]||[];ge=true}
+    if((rm[f]||0)>(db.mt[f]||0)){db.mt[f]=rm[f];ge=true}});
+  if(!P())db.cur=db.projs[0]?db.projs[0].id:null;
+  return ge}
+
+/* ---------- Abgleich: verschluesselt uebertragen ---------- */
+var SYNC_URL="https://dreh-app-default-rtdb.europe-west1.firebasedatabase.app",SKEY="drehapp_sync",sy={code:null,room:"",key:null,zust:"warte",zeit:0,es:null,kette:Promise.resolve(),t:0,offen:0,alt:false};
+function syncDa(){return!!SYNC_URL&&!!window.fetch&&!!window.crypto&&!!crypto.subtle&&!!window.TextEncoder}
+function codeNeu(){var A="23456789ABCDEFGHJKLMNPQRSTUVWXYZ",a=crypto.getRandomValues(new Uint8Array(20));return Array.prototype.map.call(a,function(b){return A[b&31]}).join("")}
+function codeForm(c){return c.replace(/(.{4})(?=.)/g,"$1-")}
+function codeLies(s){s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,"");return s.length===20&&!/[^2-9A-HJ-NP-Z]/.test(s)?s:null}
+function hash(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return new Uint8Array(b)})}
+function b64(u){var s="";for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function ub64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function zu(o){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},sy.key,new TextEncoder().encode(JSON.stringify(o))).then(function(c){var u=new Uint8Array(12+c.byteLength);u.set(iv);u.set(new Uint8Array(c),12);return b64(u)})}
+function auf(s){var u=ub64(s);return crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12)},sy.key,u.subarray(12)).then(function(b){return JSON.parse(new TextDecoder().decode(b))})}
+function kanon(o){
+  if(o===null||o===undefined||typeof o!=="object")return JSON.stringify(o===undefined?null:o);
+  if(Array.isArray(o))return"["+o.map(kanon).join(",")+"]";
+  return"{"+Object.keys(o).filter(function(k){return o[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+":"+kanon(o[k])}).join(",")+"}"}
+function raumUrl(){return SYNC_URL+"/r/"+sy.room+".json"}
+function syncStart(code){
+  sy.code=code;sy.key=null;sy.zust="warte";
+  return Promise.all([hash("dreh-raum|"+code),hash("dreh-schluessel|"+code)]).then(function(h){
+    sy.room=Array.prototype.map.call(h[0].subarray(0,16),function(b){return("0"+b.toString(16)).slice(-2)}).join("");
+    return crypto.subtle.importKey("raw",h[1],"AES-GCM",false,["encrypt","decrypt"])}).then(function(k){
+    if(sy.code!==code)return;sy.key=k;hoeren();syncJetzt()})}
+function syncAus(){sy.code=null;sy.key=null;if(sy.es){sy.es.close();sy.es=null}try{localStorage.removeItem(SKEY)}catch(e){}}
+function abgleich(wert){
+  var code=sy.code;if(!sy.key)return Promise.resolve();
+  var hol=wert!==undefined?Promise.resolve(wert):fetch(raumUrl(),{cache:"no-store"}).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()});
+  return hol.then(function(w){return typeof w==="string"?auf(w).catch(function(){return null}):null}).then(function(r){
+    if(sy.code!==code||!sy.key)return;
+    if(mischen(r)){schreiben();frisch()}
+    var ich=ausfuhr();
+    if(r&&kanon(ich)===kanon(r)){fertig();return}
+    return zu(ich).then(function(c){return fetch(raumUrl(),{method:"PUT",body:JSON.stringify(c)})}).then(function(x){if(!x.ok)throw new Error(x.status);fertig()})
+  }).catch(function(){sy.zust="warte";statusZeig()})}
+function syncJetzt(wert){
+  if(!sy.key||(wert===undefined&&sy.offen>1))return;
+  sy.offen++;sy.kette=sy.kette.then(function(){return abgleich(wert)}).then(function(){sy.offen--},function(){sy.offen--})}
+function syncBald(){if(!sy.key)return;clearTimeout(sy.t);sy.t=setTimeout(function(){syncJetzt()},350)}
+function fertig(){sy.zust="ok";sy.zeit=Date.now();statusZeig()}
+function hoeren(){
+  if(sy.es){sy.es.close();sy.es=null}
+  if(!window.EventSource||!sy.key)return;
+  var es=sy.es=new EventSource(raumUrl());
+  es.addEventListener("put",function(e){try{var d=JSON.parse(e.data);if(d&&d.path==="/")syncJetzt(d.data===undefined?null:d.data)}catch(x){}})}
+function frisch(){
+  var a=document.activeElement;
+  if($("blatt").open||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))){sy.alt=true;return}
+  sy.alt=false;var y=window.scrollY;zeig();window.scrollTo(0,y)}
+function syncText(){return sy.zust==="ok"?"Verbunden. Zuletzt abgeglichen um "+uhr(sy.zeit)+".":"Gerade keine Verbindung. Du kannst normal weiterarbeiten, die Änderungen werden nachgereicht."}
+function syncPunkt(){return sy.code?'<span class="sy'+(sy.zust==="ok"?"":" warte")+'" role="img" aria-label="'+(sy.zust==="ok"?"Abgleich verbunden":"Abgleich wartet auf Verbindung")+'"></span>':""}
+function statusZeig(){
+  var ok=sy.zust==="ok";
+  Array.prototype.forEach.call(document.querySelectorAll(".sy"),function(e){e.className="sy"+(ok?"":" warte");e.setAttribute("aria-label",ok?"Abgleich verbunden":"Abgleich wartet auf Verbindung")});
+  var e=$("sytext");if(e)e.textContent=syncText()}
+function syncFeld(){
+  if(!syncDa())return"";
+  if(!sy.code)return'<section><h2>Zweites Handy</h2><p class="hin" style="margin-top:4px">Häkchen, Takes und Notizen erscheinen auf beiden Handys. Übertragen wird verschlüsselt.</p><button class="kn leise" data-a="syncneu">Abgleich einrichten</button><label for="scode">Oder Code vom anderen Handy eingeben</label><input type="text" id="scode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="kn leise" data-a="syncbei">Verbinden</button></section>';
+  return'<section><h2>Zweites Handy</h2><p class="hin" id="sytext" style="margin-top:4px" aria-live="polite">'+esc(syncText())+'</p><label>Code für das andere Handy</label><p class="code">'+codeForm(sy.code)+'</p><button class="kn leise" data-a="synccopy">Code kopieren</button><button class="kn weg" data-a="syncende">Abgleich auf diesem Handy beenden</button></section>'}
 var ui={tab:"shots",filter:"alle",edit:false};
 function P(){return db.projs.find(function(p){return p.id===db.cur})||null}
 
@@ -213,7 +339,7 @@ function zeig(){
   $("inhalt").innerHTML=!p?start():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):drehs(p)}
 function kopf(p){
   if(!p){$("kopf").innerHTML='<div class="top"><h1>Dreh</h1></div>';return}
-  var a=stand(p),h='<div class="top"><h1>'+esc(name(p))+'</h1>';
+  var a=stand(p),h='<div class="top"><h1>'+esc(name(p))+'</h1>'+syncPunkt();
   if(ui.tab==="shots"){
     h+='<span class="zahl">'+(a.pf?"★ "+a.pfOk+"/"+a.pf:a.ok+"/"+a.n)+'</span></div><div class="streifen">';
     L(p).bloecke.forEach(function(b,i){var s=b.shots.filter(function(x){return!x.schritt}),o=s.filter(function(x){return p.done[x.key]}).length;if(!s.length)return;
@@ -256,12 +382,12 @@ function ablauf(p){
   l.infos.forEach(function(i){h+='<section><div class="kopf"><h2>'+esc(i.titel)+'</h2></div><div class="karte">'+i.zeilen.map(function(z){return'<p class="info">'+esc(z)+"</p>"}).join("")+"</div></section>"});
   return h||'<div class="leer"><h2>Kein Zeitplan</h2><p>In dieser Shotliste steht keiner. Schreib ihn unter die Überschrift ZEITPLAN, zum Beispiel „14:15 Aufbau“, und füge die Liste neu ein.</p></div>'}
 function importfeld(){return'<label for="liste">Shotliste einfügen</label><textarea id="liste" placeholder="Text aus der Notiz kopieren und hier einsetzen"></textarea><label for="datum">Drehtag</label><input type="date" id="datum"><button class="kn" data-a="import">Dreh anlegen</button>'}
-function start(){return'<div class="leer"><h2>Noch kein Dreh angelegt</h2><p>Kopiere deine Shotliste aus den Notizen und füge sie hier ein. Aus ihr werden Einstellungen zum Abhaken, Checkliste und Zeitplan.</p></div>'+importfeld()}
+function start(){return'<div class="leer"><h2>Noch kein Dreh angelegt</h2><p>Kopiere deine Shotliste aus den Notizen und füge sie hier ein. Aus ihr werden Einstellungen zum Abhaken, Checkliste und Zeitplan.</p></div>'+importfeld()+syncFeld()}
 function drehs(p){
   var a=stand(p);
   return'<section><h2>Protokoll</h2><p class="hin" style="margin-top:4px">'+a.ok+" von "+a.n+" Einstellungen abgehakt. Das Protokoll enthält Uhrzeiten, Takes und deine Notizen für den Schnitt.</p>"+'<button class="kn" data-a="protokoll">Protokoll teilen</button></section>'+
   '<section><div class="kopf"><h2>Deine Drehs</h2></div><div class="karte">'+db.projs.map(function(x){var s=stand(x);return'<div class="dreh"><button data-a="wahl" data-v="'+x.id+'"'+(x.id===p.id?' class="an"':"")+'><span class="ti">'+esc(name(x))+'</span><span class="de">'+(x.date?tag(x.date)+" · ":"")+s.ok+" von "+s.n+' Einstellungen</span></button></div>'}).join("")+"</div></section>"+
-  '<section><h2>Neuer Dreh</h2><p class="hin" style="margin-top:4px">Bei gleicher Band und gleichem Titel wird die Liste ersetzt. Häkchen und Notizen unveränderter Zeilen bleiben.</p>'+importfeld()+"</section>"+
+  '<section><h2>Neuer Dreh</h2><p class="hin" style="margin-top:4px">Bei gleicher Band und gleichem Titel wird die Liste ersetzt. Häkchen und Notizen unveränderter Zeilen bleiben.</p>'+importfeld()+"</section>"+syncFeld()+
   '<section><h2>'+esc(name(p))+'</h2><label for="pdatum">Drehtag ändern</label><input type="date" id="pdatum" value="'+esc(p.date||"")+'"><button class="kn leise" data-a="reset">Alle Häkchen zurücksetzen</button><button class="kn weg" data-a="loeschen">Diesen Dreh löschen</button></section>'+
   (speicherOk?"":'<p class="warn" style="margin-top:20px">Dieses Gerät speichert gerade nichts. Häkchen gehen beim Schließen verloren.</p>')}
 
@@ -306,8 +432,8 @@ function protokoll(p){
 function teilen(){
   var t=protokoll(P());
   if(navigator.share)navigator.share({text:t}).catch(function(e){if(e.name!=="AbortError")kopie(t)});else kopie(t)}
-function kopie(t){
-  var ok=function(){toast("Protokoll kopiert. Du kannst es jetzt einfügen.")},alt=function(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();var g=false;try{g=document.execCommand("copy")}catch(e){}x.remove();g?ok():toast("Kopieren hat nicht geklappt.")};
+function kopie(t,was){
+  var ok=function(){toast((was||"Protokoll")+" kopiert. Du kannst es jetzt einfügen.")},alt=function(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();var g=false;try{g=document.execCommand("copy")}catch(e){}x.remove();g?ok():toast("Kopieren hat nicht geklappt.")};
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,alt);else alt()}
 var tt;function toast(x){var e=$("toast");e.textContent=x;e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},3500)}
 
@@ -337,6 +463,13 @@ document.addEventListener("click",function(ev){
   if(a==="st"){var d=$("blatt"),k=v[0],w=Math.max(0,Math.min(99,+d.dataset[k]+(v[1]==="+"?1:-1)));d.dataset[k]=w;if(k==="b"&&w>+d.dataset.t){d.dataset.t=w;$("ot").textContent=w}if(k==="t"&&+d.dataset.b>w){d.dataset.b=w;$("ob").textContent=w||"–"}$("o"+k).textContent=k==="b"&&!w?"–":w;return}
   if(a==="zu"){$("blatt").close();return}
   if(a==="protokoll"){teilen();return}
+  if(a==="syncneu"||a==="syncbei"){
+    var c=a==="syncneu"?codeNeu():codeLies($("scode").value);
+    if(!c){toast("Der Code stimmt nicht. Er hat 20 Zeichen.");return}
+    try{localStorage.setItem(SKEY,c)}catch(x){}
+    syncStart(c);zeig();window.scrollTo(0,y);toast(a==="syncneu"?"Eingerichtet. Gib den Code am anderen Handy ein.":"Verbunden. Die Daten werden geholt.");return}
+  if(a==="synccopy"){kopie(codeForm(sy.code),"Code");return}
+  if(a==="syncende"){if(confirm("Abgleich auf diesem Handy beenden? Deine Drehs und Häkchen bleiben hier erhalten.")){syncAus();zeig();window.scrollTo(0,y);toast("Abgleich beendet.")}return}
   if(a==="wahl"){db.cur=v;ui.tab="shots";sichern();zeig();window.scrollTo(0,0);return}
   if(a==="import"){var r=anlegen($("liste").value,$("datum").value);if(!r){toast("Darin habe ich keine Einstellungen gefunden. Bitte die ganze Shotliste einfügen.");return}sichern();ui.tab="shots";ui.filter="alle";zeig();window.scrollTo(0,0);toast(r.ersetzt?"Liste ersetzt, Häkchen behalten.":"Dreh angelegt.");return}
   if(a==="reset"){if(confirm("Alle Häkchen bei „"+name(p)+"“ zurücksetzen? Notizen bleiben.")){p.done={};p.pack={};sichern();zeig();toast("Zurückgesetzt.")}return}
@@ -346,11 +479,16 @@ document.addEventListener("input",function(e){if(e.target.id==="ab")rechne()});
 document.addEventListener("change",function(e){if(e.target.id==="pdatum"){P().date=e.target.value;sichern();zeig()}});
 $("blatt").addEventListener("close",function(){var y=window.scrollY;blattSichern();this.dataset.k="";zeig();window.scrollTo(0,y)});
 $("blatt").addEventListener("click",function(e){if(e.target===this)this.close()});
-document.addEventListener("visibilitychange",function(){if(document.hidden){if($("blatt").open)blattSichern()}else if(ui.tab==="zeit"&&!$("blatt").open)zeig()});
+document.addEventListener("visibilitychange",function(){if(document.hidden){if($("blatt").open)blattSichern()}else{if(ui.tab==="zeit"&&!$("blatt").open)zeig();if(sy.key){hoeren();syncJetzt()}}});
+document.addEventListener("focusout",function(){setTimeout(function(){if(sy.alt)frisch()},60)});
+window.addEventListener("online",function(){if(sy.key){hoeren();syncJetzt()}});
+window.addEventListener("offline",function(){if(sy.code){sy.zust="warte";statusZeig()}});
+setInterval(function(){if(sy.key&&!document.hidden)syncJetzt()},20000);
 if(window.SEED&&!db.projs.length){anlegen(SEED.src,SEED.date);sichern()}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!window.SEED)navigator.serviceWorker.register("sw.js").catch(function(){});
 sichern();zeig();
+if(syncDa()){var sc=null;try{sc=codeLies(localStorage.getItem(SKEY)||"")}catch(e){}if(sc){syncStart(sc);zeig()}}
 </script>
 </body>
 </html>
