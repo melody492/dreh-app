@@ -114,6 +114,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .marken::-webkit-scrollbar{display:none}
 .marken button{flex:none;min-height:42px;padding:0 13px;border:1px solid var(--line);border-radius:21px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--paper)}
 .marken button.an{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mliste{display:grid;gap:8px;margin-top:6px}
+.mliste button{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.mliste button.an{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mliste .mz{flex:none;font:600 17px var(--mono);min-width:46px}
+.mliste .mt{font-size:20px;font-weight:700;line-height:1.2}
+.mliste .mt small{display:block;font-size:15px;font-weight:400;opacity:.75;margin-top:2px}
 body.mitpl{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 body.mitpl #toast{bottom:calc(138px + env(safe-area-inset-bottom))}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--paper);border-radius:10px;padding:13px 16px;font-size:15px;z-index:9;display:none}
@@ -137,6 +143,7 @@ stift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 shots:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10h18v10H3zM3 10l1-5 17-1v6M9 5l-2 5M15 4.500l-2 5.500"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 19l2 2 3-3M12 7h9M12 14h9M12 20h9"/></svg>',
 zeit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>',
+ton:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
 mehr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>',
 play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500z"/></svg>',
 pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.500h4.500v15H6zM13.500 4.500H18v15h-4.500z"/></svg>'};
@@ -416,10 +423,18 @@ function spielerZeig(){
     h='<button class="pl" data-a="pl" aria-label="'+(au.paused?"Abspielen":"Anhalten")+'">'+(au.paused?IC.play:IC.pause)+'</button><span class="pz" id="pz">'+mmss(zeitJetzt())+'</span><div class="marken" id="mk">'+
     (m.length?m.map(function(x,i){return'<button data-a="ab" data-v="'+x.t+'"'+(i===j?' class="an"':"")+' aria-label="'+esc(x.x)+", ab "+mmss(x.t)+'">'+esc(kurz(x.x))+"</button>"}).join(""):'<button data-a="ab" data-v="0">Von vorne</button>')+"</div>"}
   else h=t?'<span class="ptext" id="tonkurz" aria-live="polite">'+esc(tonKurz(p))+"</span>":'<span class="ptext">Für diesen Dreh ist noch kein Playback geladen.</span><button class="kn leise" style="width:auto;margin:0 12px 0 0;min-height:44px" data-a="tonwahl">Laden</button>';
-  e.innerHTML=h}
+  e.innerHTML=h;listeTakt(p)}
+function tonSeite(p){
+  var m=marken(p),j=markeAn(p);
+  return'<section><h2>Playback</h2></section>'+(tonDa(p)?"":'<p class="hin">'+esc(tonInfo(p)?tonKurz(p):"Noch kein Playback geladen. Das geht unter „Drehs“.")+"</p>")+
+  '<div class="mliste" id="ml">'+(m.length?m:[{t:0,x:"Von vorne"}]).map(function(x,i){var a=x.x.split(/\s+[–-]\s+/),k=a.shift();
+    return'<button data-a="ab" data-v="'+x.t+'"'+(i===j?' class="an"':"")+'><span class="mz">'+mmss(x.t)+'</span><span class="mt">'+esc(k)+(a.length?"<small>"+esc(a.join(" – "))+"</small>":"")+"</span></button>"}).join("")+"</div>"}
+function listeTakt(p){
+  var l=$("ml");if(!l||!l.children)return;var j=markeAn(p);
+  Array.prototype.forEach.call(l.children,function(b,i){var an=i===j;if(an!==b.classList.contains("an")){b.classList.toggle("an",an);if(an&&!au.paused&&b.scrollIntoView)b.scrollIntoView({block:"nearest",behavior:"smooth"})}})}
 function spielerTakt(){
   var p=P(),z=$("pz"),k=$("mk");if(!p||!z)return;
-  z.textContent=mmss(zeitJetzt());
+  z.textContent=mmss(zeitJetzt());listeTakt(p);
   if(!k||!k.children)return;
   var j=markeAn(p);
   Array.prototype.forEach.call(k.children,function(b,i){var an=i===j;if(an!==b.classList.contains("an")){b.classList.toggle("an",an);if(an&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}})}
@@ -516,9 +531,10 @@ function name(p){return p.band+(p.song?" – "+p.song:"")}
 /* ---------- Anzeige ---------- */
 function zeig(){
   var p=P();kopf(p);
-  $("nav").innerHTML=p?[["shots","Shots"],["check","Checkliste"],["zeit","Ablauf"],["mehr","Drehs"]].map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+IC[t[0]]+t[1]+"</button>"}).join(""):"";
+  var mitTon=p&&(tonInfo(p)||marken(p).length);if(ui.tab==="ton"&&!mitTon)ui.tab="shots";
+  $("nav").innerHTML=p?[["shots","Shots"]].concat(mitTon?[["ton","Playback"]]:[],[["check","Checkliste"],["zeit","Ablauf"],["mehr","Drehs"]]).map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+IC[t[0]]+t[1]+"</button>"}).join(""):"";
   $("nav").style.display=p?"":"none";
-  $("inhalt").innerHTML=!p?startseite():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):drehs(p);
+  $("inhalt").innerHTML=!p?startseite():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):ui.tab==="ton"?tonSeite(p):drehs(p);
   spielerZeig();
   var ti=p&&tonInfo(p),zi=ti?ti.id:null;
   if(zi!==ton.id&&(zi!==ton.ziel||Date.now()-ton.wann>8000)){ton.ziel=zi;ton.wann=Date.now();tonPruef()}}
