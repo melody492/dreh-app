@@ -103,13 +103,28 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .rech label{margin-top:10px}
 .leer{padding:36px 4px 8px}
 .leer h2{font-size:22px;margin-bottom:8px}
+.ab{width:50px;gap:1px;align-content:center;color:var(--redtext);font:600 11px var(--mono);text-align:center}
+.ab svg{width:20px;height:20px;margin:auto}
+#spieler{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:7px 0 7px 12px;min-height:60px}
+.pl{flex:none;width:46px;height:46px;border-radius:50%;background:var(--red);color:var(--onred);display:grid;place-items:center}
+.pl svg{width:20px;height:20px}
+.pz{flex:none;font:600 14px var(--mono);min-width:38px}
+.ptext{flex:1;font-size:14px;color:var(--mute);padding-right:12px}
+.marken{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-right:12px;scrollbar-width:none}
+.marken::-webkit-scrollbar{display:none}
+.marken button{flex:none;min-height:42px;padding:0 13px;border:1px solid var(--line);border-radius:21px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--paper)}
+.marken button.an{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+body.mitpl{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.mitpl #toast{bottom:calc(138px + env(safe-area-inset-bottom))}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--paper);border-radius:10px;padding:13px 16px;font-size:15px;z-index:9;display:none}
 </style>
 </head>
 <body>
 <header id="kopf"></header>
 <main id="inhalt"></main>
+<div id="spieler" role="region" aria-label="Playback" style="display:none"></div>
 <nav id="nav" aria-label="Bereiche"></nav>
+<input type="file" id="tondatei" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
 <dialog id="blatt" aria-label="Details"></dialog>
 <div id="toast" role="status"></div>
 <script>
@@ -122,7 +137,9 @@ stift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 shots:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10h18v10H3zM3 10l1-5 17-1v6M9 5l-2 5M15 4.500l-2 5.500"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 19l2 2 3-3M12 7h9M12 14h9M12 20h9"/></svg>',
 zeit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>',
-mehr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>'};
+mehr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>',
+play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500z"/></svg>',
+pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.500h4.500v15H6zM13.500 4.500H18v15h-4.500z"/></svg>'};
 
 /* ---------- Speicher ---------- */
 var KEY="drehapp_v1",speicherOk=true;
@@ -215,14 +232,14 @@ function syncStart(code){
   return Promise.all([hash("dreh-raum|"+code),hash("dreh-schluessel|"+code)]).then(function(h){
     sy.room=Array.prototype.map.call(h[0].subarray(0,16),function(b){return("0"+b.toString(16)).slice(-2)}).join("");
     return crypto.subtle.importKey("raw",h[1],"AES-GCM",false,["encrypt","decrypt"])}).then(function(k){
-    if(sy.code!==code)return;sy.key=k;hoeren();syncJetzt()})}
+    if(sy.code!==code)return;sy.key=k;hoeren();syncJetzt();tonPruef()})}
 function syncAus(){sy.code=null;sy.key=null;if(sy.es){sy.es.close();sy.es=null}try{localStorage.removeItem(SKEY)}catch(e){}}
 function abgleich(wert){
   var code=sy.code;if(!sy.key)return Promise.resolve();
   var hol=wert!==undefined?Promise.resolve(wert):fetch(raumUrl(),{cache:"no-store"}).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()});
   return hol.then(function(w){return typeof w==="string"?auf(w).catch(function(){return null}):null}).then(function(r){
     if(sy.code!==code||!sy.key)return;
-    if(mischen(r)){schreiben();frisch()}
+    if(mischen(r)){schreiben();frisch();tonPruef()}
     var ich=ausfuhr();
     if(r&&kanon(ich)===kanon(r)){fertig();return}
     return zu(ich).then(function(c){return fetch(raumUrl(),{method:"PUT",body:JSON.stringify(c)})}).then(function(x){if(!x.ok)throw new Error(x.status);fertig()})
@@ -251,14 +268,162 @@ function syncFeld(){
   if(!syncDa())return"";
   if(!sy.code)return'<section><h2>Zweites Handy</h2><p class="hin" style="margin-top:4px">Häkchen, Takes und Notizen erscheinen auf beiden Handys. Übertragen wird verschlüsselt.</p><button class="kn leise" data-a="syncneu">Abgleich einrichten</button><label for="scode">Oder Code vom anderen Handy eingeben</label><input type="text" id="scode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="kn leise" data-a="syncbei">Verbinden</button></section>';
   return'<section><h2>Zweites Handy</h2><p class="hin" id="sytext" style="margin-top:4px" aria-live="polite">'+esc(syncText())+'</p><label>Code für das andere Handy</label><p class="code">'+codeForm(sy.code)+'</p><button class="kn leise" data-a="synccopy">Code kopieren</button><button class="kn weg" data-a="syncende">Abgleich auf diesem Handy beenden</button></section>'}
-var ui={tab:"shots",filter:"alle",edit:false};
+
+/* ---------- Playback: Datei am Geraet, verschluesselt in Teilen zum anderen Handy ---------- */
+var TON="~ton",TEIL=280000,TONMAX=40e6,
+au=typeof Audio!=="undefined"?new Audio():{paused:true,currentTime:0,readyState:0,pause:function(){},load:function(){},addEventListener:function(){},removeAttribute:function(){}},
+ton={id:null,url:null,lauf:false,noch:false,st:null,teil:null,ziel:undefined,wann:0};
+au.preload="auto";
+function tonKann(){return!!window.indexedDB&&!!window.crypto&&!!crypto.subtle&&!!window.URL}
+function tonInfo(p){var t=p&&p.meta[TON];return t&&t.id?t:null}
+function sek(s){var m=String(s).match(/^(\d{1,2}):(\d{2})(?:[.,](\d+))?$/);return m?+m[1]*60+ +m[2]+(m[3]?parseFloat("0."+m[3]):0):null}
+function mmss(t){t=Math.max(0,t||0);return Math.floor(t/60)+":"+("0"+Math.floor(t%60)).slice(-2)}
+function hex(u){return Array.prototype.map.call(u,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
+function idbTu(art,f){return new Promise(function(ok,nein){
+  var r=indexedDB.open("drehapp",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("ton")};
+  r.onerror=function(){nein(r.error)};
+  r.onsuccess=function(){var d=r.result,t=d.transaction("ton",art),q=f(t.objectStore("ton"));
+    t.oncomplete=function(){d.close();ok(q?q.result:undefined)};
+    t.onerror=t.onabort=function(){d.close();nein(t.error)}}})}
+function tonHol(id){return idbTu("readonly",function(s){return s.get(id)})}
+function tonLeg(id,w){return idbTu("readwrite",function(s){return s.put(w,id)})}
+function tonWeg(id){return idbTu("readwrite",function(s){return s.delete(id)})}
+function tonAlle(){return idbTu("readonly",function(s){return s.getAllKeys()})}
+function hochLies(){try{return JSON.parse(localStorage.getItem("drehapp_hoch"))||{}}catch(e){return{}}}
+function hochSetz(k,n){var h=hochLies();h[k]=n;try{localStorage.setItem("drehapp_hoch",JSON.stringify(h))}catch(e){}}
+function teilUrl(id,i){return hash("dreh-ton|"+sy.code+"|"+id+"|"+i).then(function(h){return SYNC_URL+"/r/"+hex(h.subarray(0,16))+".json"})}
+function teilZu(u){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},sy.key,u).then(function(c){var r=new Uint8Array(12+c.byteLength);r.set(iv);r.set(new Uint8Array(c),12);return b64(r)})}
+function teilAuf(s){var u=ub64(s);return crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12)},sy.key,u.subarray(12)).then(function(b){return new Uint8Array(b)})}
+function tonSetz(id,w){
+  if(ton.id===id)return;
+  au.pause();if(ton.url)URL.revokeObjectURL(ton.url);
+  ton.id=id;ton.url=id?URL.createObjectURL(new Blob([w.d],{type:w.type||"audio/mpeg"})):null;
+  if(id){au.src=ton.url;au.load()}else au.removeAttribute("src")}
+function tonPruef(){
+  if(!tonKann())return;
+  if(ton.lauf){ton.noch=true;return}
+  ton.lauf=true;ton.noch=false;
+  tonLauf().catch(function(){}).then(function(){ton.lauf=false;ton.st=null;spielerZeig();tonStatus();if(ton.noch)tonPruef()})}
+async function tonLauf(){
+  var cur=P(),liste=db.projs.slice().sort(function(a,b){return(a===cur?0:1)-(b===cur?0:1)}),brauch={};
+  if(cur&&!tonInfo(cur)&&ton.id)tonSetz(null);
+  for(var x=0;x<liste.length;x++){
+    var p=liste[x],t=tonInfo(p);if(!t)continue;brauch[t.id]=1;
+    var w=await tonHol(t.id).catch(function(){return null});
+    if(!w&&sy.key)w=await tonLaden(t).catch(function(){return null});
+    if(!w)continue;
+    if(p===P()&&tonInfo(p)&&tonInfo(p).id===t.id&&ton.id!==t.id){tonSetz(t.id,w);spielerZeig()}
+    if(sy.key)await tonHoch(t,w)}
+  var da=await tonAlle().catch(function(){return[]});
+  db.projs.forEach(function(p){var t=tonInfo(p);if(t)brauch[t.id]=1});
+  for(var i=0;i<da.length;i++)if(!brauch[da[i]])await tonWeg(da[i]).catch(function(){})}
+async function tonHoch(t,w){
+  var k=sy.room+":"+t.id,code=sy.code,von=hochLies()[k]||0,u=new Uint8Array(w.d);
+  for(var i=von;i<t.n;i++){
+    ton.st={art:"hoch",id:t.id,i:i,n:t.n};tonStatus();
+    var c=await teilZu(u.subarray(i*TEIL,(i+1)*TEIL)),url=await teilUrl(t.id,i);
+    if(sy.code!==code)return;
+    var r=await fetch(url,{method:"PUT",body:JSON.stringify(c)});
+    if(!r.ok)throw new Error(r.status);
+    hochSetz(k,i+1)}}
+async function tonLaden(t){
+  var code=sy.code;
+  if(!ton.teil||ton.teil.id!==t.id)ton.teil={id:t.id,p:[]};
+  var p=ton.teil.p;
+  for(var i=p.length;i<t.n;i++){
+    ton.st={art:"hol",id:t.id,i:i,n:t.n};tonStatus();
+    var r=await fetch(await teilUrl(t.id,i),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    var s=await r.json();
+    if(typeof s!=="string"||sy.code!==code)return null;
+    p.push(await teilAuf(s))}
+  var n=0,o=0;p.forEach(function(a){n+=a.length});
+  var u=new Uint8Array(n);p.forEach(function(a){u.set(a,o);o+=a.length});
+  ton.teil=null;
+  var h=await crypto.subtle.digest("SHA-256",u);
+  if(hex(new Uint8Array(h).subarray(0,16))!==t.id)return null;
+  var w={d:u.buffer,name:t.name,type:t.type};
+  await tonLeg(t.id,w);hochSetz(sy.room+":"+t.id,t.n);return w}
+async function tonWahl(f){
+  var p=P();if(!p||!f)return;
+  if(!tonKann()){toast("Dieses Gerät kann das Playback nicht speichern.");return}
+  if(f.size>TONMAX){toast("Die Datei ist zu groß. Bitte als mp3 oder m4a laden, nicht als WAV.");return}
+  var d=await f.arrayBuffer(),h=await crypto.subtle.digest("SHA-256",d),id=hex(new Uint8Array(h).subarray(0,16)),vor=tonInfo(p),w={d:d,name:f.name,type:f.type||""};
+  await tonLeg(id,w);
+  p.meta[TON]={id:id,name:f.name,type:f.type||"",size:f.size,n:Math.ceil(f.size/TEIL)};
+  sichern();
+  if(vor&&vor.id!==id)tonAlt(vor);
+  tonSetz(id,w);zeig();toast("Playback geladen.");tonPruef()}
+function tonAlt(t){
+  if(!sy.key||db.projs.some(function(p){var x=tonInfo(p);return x&&x.id===t.id}))return;
+  for(var i=0;i<t.n;i++)teilUrl(t.id,i).then(function(u){return fetch(u,{method:"DELETE"})}).catch(function(){})}
+function tonEntf(){var p=P(),t=tonInfo(p);if(!t)return;delete p.meta[TON];sichern();tonAlt(t);tonSetz(null);zeig();tonPruef()}
+function tonText(p){
+  var t=tonInfo(p),s=ton.st;
+  if(!tonKann())return"Dieses Gerät kann kein Playback speichern.";
+  if(!t)return"Noch kein Playback geladen. Lade die Audiodatei einmal auf einem der beiden Handys, das andere bekommt sie über den Abgleich.";
+  var n=t.name+", "+de(t.size/1e6,1)+" MB. ";
+  if(ton.id===t.id)return n+(s&&s.art==="hoch"&&s.id===t.id?"Wird zum anderen Handy übertragen: Teil "+(s.i+1)+" von "+s.n+".":sy.code?(hochLies()[sy.room+":"+t.id]>=t.n?"Liegt für das andere Handy bereit.":"Wird übertragen, sobald eine Verbindung da ist."):"Liegt auf diesem Handy.");
+  if(s&&s.art==="hol"&&s.id===t.id)return n+"Wird geholt: Teil "+(s.i+1)+" von "+s.n+".";
+  return n+(sy.code?"Kommt vom anderen Handy, sobald es dort fertig übertragen ist.":"Liegt nur auf dem anderen Handy. Richte den Abgleich ein oder lade die Datei hier.")}
+function tonKurz(p){
+  var t=tonInfo(p),s=ton.st;
+  if(!t)return"";
+  if(s&&s.art==="hol"&&s.id===t.id)return"Playback wird geholt: "+(s.i+1)+" von "+s.n;
+  return"Playback ist noch nicht auf diesem Handy."}
+function tonStatus(){var p=P(),a=$("tonlang"),b=$("tonkurz");if(!p)return;if(a)a.textContent=tonText(p);if(b)b.textContent=tonKurz(p)}
+function tonFeld(p){
+  var t=tonInfo(p);
+  return'<section><h2>Playback</h2><p class="hin" id="tonlang" style="margin-top:4px" aria-live="polite">'+esc(tonText(p))+"</p>"+(tonKann()?'<button class="kn leise" data-a="tonwahl">'+(t?"Anderes Playback laden":"Playback laden")+"</button>"+(t?'<button class="kn weg" data-a="tonentf">Playback entfernen</button>':""):"")+"</section>"}
+
+/* ---------- Playback: abspielen ---------- */
+function marken(p){return L(p).marken}
+function abZeit(p,s){
+  var t=s.ab==null?0:s.ab,b=null;
+  marken(p).forEach(function(m){if(Math.abs(m.t-t)<1.5&&(b===null||Math.abs(m.t-t)<Math.abs(b-t)))b=m.t});
+  return b===null?t:b}
+function tonDa(p){var t=tonInfo(p);return!!t&&ton.id===t.id}
+function spiel(t){
+  var p=P();
+  if(!tonDa(p)){toast(tonInfo(p)?"Das Playback ist auf diesem Handy noch nicht da.":"Noch kein Playback geladen. Das geht unter „Drehs“.");return}
+  var los=function(){try{au.currentTime=t}catch(e){}var q=au.play();if(q&&q.catch)q.catch(function(){toast("Abspielen hat nicht geklappt.")})};
+  if(au.readyState>=1)los();
+  else{au.addEventListener("loadedmetadata",los,{once:true});var q=au.play();if(q&&q.catch)q.catch(function(){})}}
+function kurz(x){return x.split(/\s+[–-]\s+/)[0]}
+function markeJetzt(p){var m=marken(p),r=-1,t=au.currentTime+0.05;m.forEach(function(x,i){if(x.t<=t)r=i});return r}
+function spielerZeig(){
+  var p=P(),e=$("spieler");if(!e||!e.style)return;
+  var t=p&&tonInfo(p),m=p?marken(p):[];
+  if(!p||(!t&&!m.length)){e.innerHTML="";e.style.display="none";if(document.body)document.body.classList.remove("mitpl");return}
+  document.body.classList.add("mitpl");e.style.display="";
+  var h;
+  if(tonDa(p)){
+    var j=au.paused?-1:markeJetzt(p);
+    h='<button class="pl" data-a="pl" aria-label="'+(au.paused?"Abspielen":"Anhalten")+'">'+(au.paused?IC.play:IC.pause)+'</button><span class="pz" id="pz">'+mmss(au.currentTime)+'</span><div class="marken" id="mk">'+
+    (m.length?m.map(function(x,i){return'<button data-a="ab" data-v="'+x.t+'"'+(i===j?' class="an"':"")+' aria-label="'+esc(x.x)+", ab "+mmss(x.t)+'">'+esc(kurz(x.x))+"</button>"}).join(""):'<button data-a="ab" data-v="0">Von vorne</button>')+"</div>"}
+  else h=t?'<span class="ptext" id="tonkurz" aria-live="polite">'+esc(tonKurz(p))+"</span>":'<span class="ptext">Für diesen Dreh ist noch kein Playback geladen.</span><button class="kn leise" style="width:auto;margin:0 12px 0 0;min-height:44px" data-a="tonwahl">Laden</button>';
+  e.innerHTML=h}
+function spielerTakt(){
+  var p=P(),z=$("pz"),k=$("mk");if(!p||!z)return;
+  z.textContent=mmss(au.currentTime);
+  if(!k||!k.children)return;
+  var j=au.paused?-1:markeJetzt(p);
+  Array.prototype.forEach.call(k.children,function(b,i){var an=i===j;if(an!==b.classList.contains("an")){b.classList.toggle("an",an);if(an&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}})}
+["play","pause","ended"].forEach(function(n){au.addEventListener(n,function(){spielerZeig();if(au.paused&&ui.neu)neuLaden()})});
+au.addEventListener("timeupdate",spielerTakt);
+function neuLaden(){
+  var a=document.activeElement;
+  if($("blatt").open||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))||!au.paused||ton.lauf){ui.neu=true;return}
+  location.reload()}
+var ui={tab:"shots",filter:"alle",edit:false,neu:false};
 function P(){return db.projs.find(function(p){return p.id===db.cur})||null}
 
 /* ---------- Shotliste lesen ---------- */
 var TECH=/(\d+\s*mm\b|\bGimbal\b|\bStativ\b|\bPocket\b|\bA7S\s?(3|III)\b|\bZV-?E1\b|\bDrohne\b)/i;
 function gross(s){var b=s.replace(/[^A-Za-zÄÖÜäöüß]/g,"");return b.length>3&&b===b.toUpperCase()}
 function lies(text){
-  var r={band:"",song:"",bloecke:[],zeiten:[],infos:[],mit:[]},b=null,art="",info=null,keys={};
+  var r={band:"",song:"",bloecke:[],zeiten:[],infos:[],mit:[],marken:[]},b=null,art="",info=null,keys={};
   text.replace(/\r/g,"").split("\n").forEach(function(roh){
     var l=roh.replace(/^\s*(?:[-*•◦]\s*)?(?:\[[ xX]?\]\s*|[☐☑☒✓✔]\s*)?/,"").trim();
     if(!l)return;
@@ -271,9 +436,11 @@ function lies(text){
       b={nr:h[1],titel:s[0],zusatz:s.slice(1).join(" · "),shots:[]};r.bloecke.push(b);art="shots";return}
     if(!/^[★▶]/.test(l)&&gross(l.split(/\s+–\s+/)[0])&&l.indexOf(" · ")<0&&l.length<70){
       if(/^ZEITPLAN|^ABLAUF/.test(l)){art="zeit";r.zeitTitel=l}
+      else if(/^PLAYBACK|^MARKEN/.test(l))art="marke"
       else if(/A-ROLL|B-ROLL/.test(l)){b={nr:"",titel:l,zusatz:"",shots:[]};r.bloecke.push(b);art="shots"}
       else{art="info";info={titel:l,zeilen:[]};r.infos.push(info)}
       return}
+    if(art==="marke"){var mk=l.match(/^(\d{1,2}:\d{2}(?:[.,]\d+)?)\s+(.+)$/);if(mk)r.marken.push({t:sek(mk[1]),x:mk[2]});return}
     var z=l.match(/^(\d{1,2}[:.]\d{2})\s+(.+)$/);
     if(art==="zeit"&&z){r.zeiten.push({t:z[1].replace(".",":").padStart(5,"0"),x:z[2]});return}
     if(art==="info"){
@@ -286,6 +453,7 @@ function lies(text){
   });
   var alle=[].concat.apply([],r.bloecke.map(function(x){return x.shots})),mitT=alle.filter(function(x){return x.tech}).length;
   if(mitT<alle.length/2)alle.forEach(function(x){x.schritt=false});
+  r.marken.sort(function(a,b){return a.t-b.t});
   r.infos=r.infos.filter(function(i){return i.zeilen.length});
   return r}
 function zeile(l,keys){
@@ -299,6 +467,7 @@ function zeile(l,keys){
   o.schritt=!o.tech&&!o.pf&&!o.pb;
   var f=l.match(/(\d+(?:,\d+)?)\s*mm(?:\s+aus\s+(\d+(?:,\d+)?)\s*m)?/);
   if(f){o.mm=zahl(f[1]);o.m=f[2]?zahl(f[2]):null}
+  var pa=l.match(/Playback ab (\d{1,2}:\d{2}(?:[.,]\d+)?)/i);if(pa)o.ab=sek(pa[1]);
   var k=l.toLowerCase().replace(/[^a-z0-9äöüß]/g,"");keys[k]=(keys[k]||0)+1;
   o.key=k+(keys[k]>1?"#"+keys[k]:"");
   return o}
@@ -336,7 +505,10 @@ function zeig(){
   var p=P();kopf(p);
   $("nav").innerHTML=p?[["shots","Shots"],["check","Checkliste"],["zeit","Ablauf"],["mehr","Drehs"]].map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+IC[t[0]]+t[1]+"</button>"}).join(""):"";
   $("nav").style.display=p?"":"none";
-  $("inhalt").innerHTML=!p?start():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):drehs(p)}
+  $("inhalt").innerHTML=!p?start():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):drehs(p);
+  spielerZeig();
+  var ti=p&&tonInfo(p),zi=ti?ti.id:null;
+  if(zi!==ton.id&&(zi!==ton.ziel||Date.now()-ton.wann>8000)){ton.ziel=zi;ton.wann=Date.now();tonPruef()}}
 function kopf(p){
   if(!p){$("kopf").innerHTML='<div class="top"><h1>Dreh</h1></div>';return}
   var a=stand(p),h='<div class="top"><h1>'+esc(name(p))+'</h1>'+syncPunkt();
@@ -367,7 +539,7 @@ function shot(p,s){
   return'<div class="z'+(s.pf?" pf":"")+(ok?" ok":"")+(s.schritt?" schritt":"")+'"><button class="hak" role="checkbox" aria-checked="'+!!ok+'" data-a="shot" data-v="'+esc(s.key)+'"><span class="box">'+IC.hak+'</span><span class="txt">'+
   (s.pb?'<span class="pb">▶ '+s.pb+"</span>":"")+'<span class="ti">'+(s.pf?"★ ":"")+esc(s.titel)+"</span>"+
   (s.tech||s.bild?'<span class="de">'+(s.tech?'<span class="mm">'+esc(s.tech)+"</span>":"")+(s.tech&&s.bild?"<br>":"")+esc(s.bild)+"</span>":"")+
-  (n.length?'<span class="no">'+esc(n.join(" · "))+"</span>":"")+'</span></button><button class="mehr" data-a="notiz" data-v="'+esc(s.key)+'" aria-label="Notiz zu '+esc(s.titel)+'">'+IC.stift+"</button></div>"}
+  (n.length?'<span class="no">'+esc(n.join(" · "))+"</span>":"")+'</span></button>'+(s.pb&&(tonInfo(p)||marken(p).length)?'<button class="mehr ab" data-a="ab" data-v="'+abZeit(p,s)+'" aria-label="Playback ab '+mmss(abZeit(p,s)+.5)+' starten">'+IC.play+mmss(abZeit(p,s)+.5)+"</button>":"")+'<button class="mehr" data-a="notiz" data-v="'+esc(s.key)+'" aria-label="Notiz zu '+esc(s.titel)+'">'+IC.stift+"</button></div>"}
 function check(p){
   return gruppen(p).map(function(g){
     var o=g.i.filter(function(i){return p.pack[i.k]}).length;
@@ -385,7 +557,7 @@ function importfeld(){return'<label for="liste">Shotliste einfügen</label><text
 function start(){return'<div class="leer"><h2>Noch kein Dreh angelegt</h2><p>Kopiere deine Shotliste aus den Notizen und füge sie hier ein. Aus ihr werden Einstellungen zum Abhaken, Checkliste und Zeitplan.</p></div>'+importfeld()+syncFeld()}
 function drehs(p){
   var a=stand(p);
-  return'<section><h2>Protokoll</h2><p class="hin" style="margin-top:4px">'+a.ok+" von "+a.n+" Einstellungen abgehakt. Das Protokoll enthält Uhrzeiten, Takes und deine Notizen für den Schnitt.</p>"+'<button class="kn" data-a="protokoll">Protokoll teilen</button></section>'+
+  return'<section><h2>Protokoll</h2><p class="hin" style="margin-top:4px">'+a.ok+" von "+a.n+" Einstellungen abgehakt. Das Protokoll enthält Uhrzeiten, Takes und deine Notizen für den Schnitt.</p>"+'<button class="kn" data-a="protokoll">Protokoll teilen</button></section>'+tonFeld(p)+
   '<section><div class="kopf"><h2>Deine Drehs</h2></div><div class="karte">'+db.projs.map(function(x){var s=stand(x);return'<div class="dreh"><button data-a="wahl" data-v="'+x.id+'"'+(x.id===p.id?' class="an"':"")+'><span class="ti">'+esc(name(x))+'</span><span class="de">'+(x.date?tag(x.date)+" · ":"")+s.ok+" von "+s.n+' Einstellungen</span></button></div>'}).join("")+"</div></section>"+
   '<section><h2>Neuer Dreh</h2><p class="hin" style="margin-top:4px">Bei gleicher Band und gleichem Titel wird die Liste ersetzt. Häkchen und Notizen unveränderter Zeilen bleiben.</p>'+importfeld()+"</section>"+syncFeld()+
   '<section><h2>'+esc(name(p))+'</h2><label for="pdatum">Drehtag ändern</label><input type="date" id="pdatum" value="'+esc(p.date||"")+'"><button class="kn leise" data-a="reset">Alle Häkchen zurücksetzen</button><button class="kn weg" data-a="loeschen">Diesen Dreh löschen</button></section>'+
@@ -462,6 +634,10 @@ document.addEventListener("click",function(ev){
   if(a==="notiz"){notiz(v);return}
   if(a==="st"){var d=$("blatt"),k=v[0],w=Math.max(0,Math.min(99,+d.dataset[k]+(v[1]==="+"?1:-1)));d.dataset[k]=w;if(k==="b"&&w>+d.dataset.t){d.dataset.t=w;$("ot").textContent=w}if(k==="t"&&+d.dataset.b>w){d.dataset.b=w;$("ob").textContent=w||"–"}$("o"+k).textContent=k==="b"&&!w?"–":w;return}
   if(a==="zu"){$("blatt").close();return}
+  if(a==="ab"){spiel(+v);return}
+  if(a==="pl"){if(au.paused){var q=au.play();if(q&&q.catch)q.catch(function(){})}else au.pause();return}
+  if(a==="tonwahl"){$("tondatei").value="";$("tondatei").click();return}
+  if(a==="tonentf"){if(confirm("Playback bei „"+name(p)+"“ entfernen? Es verschwindet auch am anderen Handy."))tonEntf();return}
   if(a==="protokoll"){teilen();return}
   if(a==="syncneu"||a==="syncbei"){
     var c=a==="syncneu"?codeNeu():codeLies($("scode").value);
@@ -470,23 +646,27 @@ document.addEventListener("click",function(ev){
     syncStart(c);zeig();window.scrollTo(0,y);toast(a==="syncneu"?"Eingerichtet. Gib den Code am anderen Handy ein.":"Verbunden. Die Daten werden geholt.");return}
   if(a==="synccopy"){kopie(codeForm(sy.code),"Code");return}
   if(a==="syncende"){if(confirm("Abgleich auf diesem Handy beenden? Deine Drehs und Häkchen bleiben hier erhalten.")){syncAus();zeig();window.scrollTo(0,y);toast("Abgleich beendet.")}return}
-  if(a==="wahl"){db.cur=v;ui.tab="shots";sichern();zeig();window.scrollTo(0,0);return}
+  if(a==="wahl"){au.pause();db.cur=v;ui.tab="shots";sichern();zeig();window.scrollTo(0,0);return}
   if(a==="import"){var r=anlegen($("liste").value,$("datum").value);if(!r){toast("Darin habe ich keine Einstellungen gefunden. Bitte die ganze Shotliste einfügen.");return}sichern();ui.tab="shots";ui.filter="alle";zeig();window.scrollTo(0,0);toast(r.ersetzt?"Liste ersetzt, Häkchen behalten.":"Dreh angelegt.");return}
   if(a==="reset"){if(confirm("Alle Häkchen bei „"+name(p)+"“ zurücksetzen? Notizen bleiben.")){p.done={};p.pack={};sichern();zeig();toast("Zurückgesetzt.")}return}
   if(a==="loeschen"){if(confirm("„"+name(p)+"“ mit allen Häkchen und Notizen löschen?")){db.projs=db.projs.filter(function(q){return q.id!==p.id});db.cur=db.projs[0]?db.projs[0].id:null;ui.tab="shots";sichern();zeig();window.scrollTo(0,0)}return}
 });
 document.addEventListener("input",function(e){if(e.target.id==="ab")rechne()});
-document.addEventListener("change",function(e){if(e.target.id==="pdatum"){P().date=e.target.value;sichern();zeig()}});
+document.addEventListener("change",function(e){if(e.target.id==="pdatum"){P().date=e.target.value;sichern();zeig()}if(e.target.id==="tondatei"&&e.target.files&&e.target.files[0])tonWahl(e.target.files[0]).catch(function(){toast("Die Datei ließ sich nicht laden.")})});
 $("blatt").addEventListener("close",function(){var y=window.scrollY;blattSichern();this.dataset.k="";zeig();window.scrollTo(0,y)});
 $("blatt").addEventListener("click",function(e){if(e.target===this)this.close()});
-document.addEventListener("visibilitychange",function(){if(document.hidden){if($("blatt").open)blattSichern()}else{if(ui.tab==="zeit"&&!$("blatt").open)zeig();if(sy.key){hoeren();syncJetzt()}}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){if($("blatt").open)blattSichern()}else{if(swr&&swr.update)swr.update().catch(function(){});if(ui.neu)neuLaden();if(ui.tab==="zeit"&&!$("blatt").open)zeig();if(sy.key){hoeren();syncJetzt()}}});
 document.addEventListener("focusout",function(){setTimeout(function(){if(sy.alt)frisch()},60)});
-window.addEventListener("online",function(){if(sy.key){hoeren();syncJetzt()}});
+window.addEventListener("online",function(){if(sy.key){hoeren();syncJetzt();tonPruef()}});
 window.addEventListener("offline",function(){if(sy.code){sy.zust="warte";statusZeig()}});
-setInterval(function(){if(sy.key&&!document.hidden)syncJetzt()},20000);
+setInterval(function(){if(sy.key&&!document.hidden){syncJetzt();var tp=P(),tt2=tp&&tonInfo(tp);if(tt2&&(ton.id!==tt2.id||(hochLies()[sy.room+":"+tt2.id]||0)<tt2.n))tonPruef()}},20000);
 if(window.SEED&&!db.projs.length){anlegen(SEED.src,SEED.date);sichern()}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!window.SEED)navigator.serviceWorker.register("sw.js").catch(function(){});
+var swr=null;
+if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!window.SEED){
+  var hatte=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(function(r){swr=r}).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange",function(){if(!hatte){hatte=true;return}neuLaden()})}
 sichern();zeig();
 if(syncDa()){var sc=null;try{sc=codeLies(localStorage.getItem(SKEY)||"")}catch(e){}if(sc){syncStart(sc);zeig()}}
 </script>
