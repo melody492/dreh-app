@@ -9,15 +9,15 @@
 <meta name="apple-mobile-web-app-title" content="Dreh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F3F1ED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0C0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="tc" content="#0C0C0D">
+<script>var HELL=false;try{HELL=localStorage.getItem("drehapp_hell")==="1"}catch(e){}function hellSetz(){document.documentElement.classList.toggle("hell",HELL);document.getElementById("tc").content=HELL?"#F3F1ED":"#0C0C0D"}hellSetz()</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
 @font-face{font-family:"Open Sans";src:url(OpenSans-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(JetBrainsMono-latin.woff2) format("woff2");font-weight:100 800;font-display:swap}
 
-:root{--paper:#F3F1ED;--card:#fff;--hoch:#fff;--ink:#161616;--mute:#605D58;--line:rgba(22,22,22,.09);--spur:rgba(22,22,22,.10);--rand:rgba(22,22,22,.34);--red:#8B1818;--redtext:#8B1818;--pfr:#8B1818;--onred:#fff;--soft:rgba(139,24,24,.09);--fertig:#A9A59E;--hak:#fff;--leiste:rgba(250,249,247,.88);--schatten:0 1px 2px rgba(22,22,22,.05),0 6px 20px rgba(22,22,22,.06);--glanz:0 6px 18px rgba(139,24,24,.34);--sans:"Open Sans",-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--paper:#0C0C0D;--card:#19191B;--hoch:#303034;--ink:#F5F3F0;--mute:#A5A19B;--line:rgba(255,255,255,.08);--spur:rgba(255,255,255,.12);--rand:rgba(255,255,255,.38);--red:#B02020;--redtext:#FF8F85;--pfr:#E5564B;--onred:#fff;--soft:rgba(229,86,75,.17);--fertig:#3B3B3F;--hak:#B9B5AF;--leiste:rgba(20,20,22,.84);--schatten:0 0 0 1px rgba(255,255,255,.05);--glanz:0 6px 22px rgba(200,40,40,.5)}}
+:root{--paper:#0C0C0D;--card:#19191B;--hoch:#303034;--ink:#F5F3F0;--mute:#A5A19B;--line:rgba(255,255,255,.08);--spur:rgba(255,255,255,.12);--rand:rgba(255,255,255,.38);--red:#B02020;--redtext:#FF8F85;--pfr:#E5564B;--onred:#fff;--soft:rgba(229,86,75,.17);--fertig:#3B3B3F;--hak:#B9B5AF;--leiste:rgba(20,20,22,.84);--schatten:0 0 0 1px rgba(255,255,255,.05);--glanz:0 6px 22px rgba(200,40,40,.5);--sans:"Open Sans",-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+html.hell{--paper:#F3F1ED;--card:#fff;--hoch:#fff;--ink:#161616;--mute:#605D58;--line:rgba(22,22,22,.09);--spur:rgba(22,22,22,.10);--rand:rgba(22,22,22,.34);--red:#8B1818;--redtext:#8B1818;--pfr:#8B1818;--onred:#fff;--soft:rgba(139,24,24,.09);--fertig:#A9A59E;--hak:#fff;--leiste:rgba(250,249,247,.88);--schatten:0 1px 2px rgba(22,22,22,.05),0 6px 20px rgba(22,22,22,.06);--glanz:0 6px 18px rgba(139,24,24,.34)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--sans);-webkit-font-smoothing:antialiased;padding:0 0 calc(88px + env(safe-area-inset-bottom))}
@@ -131,6 +131,69 @@ body.mitpl nav{border-top:0}
 body.mitpl{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
 body.mitpl #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9;display:none}
+.ring{display:none}.plin{position:absolute;left:0;right:0;top:0;height:3px;pointer-events:none}.plin b{display:block;height:100%;background:var(--pfr)}
+:root{--paper:#000;--card:#000;--leiste:#000}
+html.hell{--paper:#F6F5F2;--card:#F6F5F2;--leiste:#F6F5F2;--ink:#0A0A0A}
+header{border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:6px}
+.top{align-items:flex-start}
+.ov{font-size:12.5px;margin-bottom:6px}
+h1{font-size:34px;line-height:1;letter-spacing:-.035em;text-transform:uppercase;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.zahl b{font-family:var(--sans);font-size:60px;font-weight:800;line-height:.82;color:var(--pfr);letter-spacing:-.05em}
+.zahl i{display:block;margin:6px 0 0;font-size:13px}.zahl em{margin-top:3px}
+.sy{display:none}
+.streifen{gap:2px;margin-top:12px}.streifen i,.streifen b{border-radius:0}.streifen i{height:10px}
+.filter{background:none;padding:0;gap:22px;border-radius:0;margin-top:2px}
+.filter button{flex:none;border-radius:0;min-height:42px;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-bottom:3px solid transparent}
+.filter button[aria-pressed=true]{background:none;box-shadow:none;border-bottom-color:var(--pfr)}
+section{margin-top:30px}
+.kopf{border-top:3px solid var(--ink);padding-top:10px;margin-bottom:6px;align-items:baseline}
+h2{font:800 14px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.kopf small{background:none;padding:0;font-size:14px;color:var(--ink)}
+.kam{margin:-2px 0 6px}
+.karte{background:none;box-shadow:none;border-radius:0;overflow:visible}
+.hak{padding:16px 0;gap:16px}
+.box{width:38px;height:38px;border-radius:7px;border-width:2.5px}
+.pf .box{border-width:3px}
+.ti{font-size:18px;font-weight:700;line-height:1.25}
+.schritt .ti{font-size:16px}
+.ok .hak{padding:9px 0;min-height:0;align-items:center}.ok .de,.ok .pb,.ok .no{display:none}
+.ok .ti{font-size:16px}.ok .txt{padding-top:0}.ok .box{width:28px;height:28px;margin:0 5px}.ok .box svg{width:16px;height:16px}
+.z.nx{background:var(--ink);color:var(--paper);margin:0 -16px;padding:4px 16px;border-top:0}
+.z.nx+.z{border-top:0}
+.nx .ti{font-size:23px;font-weight:800;line-height:1.18;letter-spacing:-.015em}
+.nx .de{color:inherit;opacity:.72}.nx .mm{color:inherit}
+.nx .box{border-color:var(--red);background:var(--paper)}
+.nx .mehr{color:inherit}.nx .pb{background:var(--red);color:#fff}.nx .ab{color:inherit}.nx .ab svg{background:var(--red);color:#fff}
+.mehr{width:46px}.ab{width:52px}
+.pb{border-radius:0;font-size:12.5px}
+.warn,.code,.st,.rech,.kn,#toast,textarea,input[type=text],input[type=date],input[type=number]{border-radius:0}
+.st,.rech,.code{box-shadow:none;border:1.5px solid var(--rand)}
+.kn{font:700 14px var(--mono);letter-spacing:.07em;text-transform:uppercase;min-height:56px}
+.zeit,.info{padding-left:0;padding-right:0}.zeit.jetzt{margin:0 -16px;padding:14px 16px}
+.dreh button{padding-left:0;padding-right:0}
+dialog{border-radius:0;border-top:3px solid var(--ink)}
+.blatt h2{font:800 22px/1.2 var(--sans);letter-spacing:-.01em;text-transform:none}
+textarea,input[type=text],input[type=date],input[type=number]{border:1.5px solid var(--rand)}
+#spieler{border-radius:0;border-top:3px solid var(--ink);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;gap:0;min-height:70px;bottom:calc(56px + env(safe-area-inset-bottom));align-items:stretch}
+.plin{left:78px;top:-3px;height:3px}
+.pl{width:78px;height:auto;border-radius:0;box-shadow:none}.pl svg{width:26px;height:26px}
+.pz{font-size:22px;padding:0 12px;align-self:center}
+.marken{align-items:center}
+.marken button{border-radius:0;background:none;border:1.5px solid var(--rand);font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;min-height:44px}
+.marken button.an{border-color:var(--ink)}
+.ptext{align-self:center;padding-left:14px}
+nav{-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--line)}
+body.mitpl nav{border-top:1px solid var(--line)}
+nav svg{display:none}
+nav button{min-height:56px;font:700 11px var(--mono);text-transform:uppercase}
+nav button[aria-current=page]{box-shadow:inset 0 3px 0 var(--pfr)}
+.mliste{gap:0}
+.mliste button{border-radius:0;box-shadow:none;background:none;border-top:1px solid var(--line);min-height:68px;padding:10px 0}
+.mliste button.an{margin:0 -16px;padding:10px 16px;width:auto}
+.mliste .mz{color:var(--pfr);font-weight:700}.mliste .an .mz{color:inherit}
+.mliste .mt{font-size:22px;font-weight:800;letter-spacing:-.01em}
+body.mitpl{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+body.mitpl #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -428,7 +491,7 @@ function spielerZeig(){
   var h;
   if(tonDa(p)){
     var j=markeAn(p);
-    h='<button class="pl" data-a="pl" aria-label="'+(au.paused?"Abspielen":"Anhalten")+'">'+(au.paused?IC.play:IC.pause)+'</button><span class="pz" id="pz">'+mmss(zeitJetzt())+'</span><div class="marken" id="mk">'+
+    h='<i class="plin"><b id="plin" style="width:'+(au.duration?100*zeitJetzt()/au.duration:0)+'%"></b></i><button class="pl" data-a="pl" aria-label="'+(au.paused?"Abspielen":"Anhalten")+'">'+(au.paused?IC.play:IC.pause)+'</button><span class="pz" id="pz">'+mmss(zeitJetzt())+'</span><div class="marken" id="mk">'+
     (m.length?m.map(function(x,i){return'<button data-a="ab" data-v="'+x.t+'"'+(i===j?' class="an"':"")+' aria-label="'+esc(x.x)+", ab "+mmss(x.t)+'">'+esc(kurz(x.x))+"</button>"}).join(""):'<button data-a="ab" data-v="0">Von vorne</button>')+"</div>"}
   else h=t?'<span class="ptext" id="tonkurz" aria-live="polite">'+esc(tonKurz(p))+"</span>":'<span class="ptext">Für diesen Dreh ist noch kein Playback geladen.</span><button class="kn leise" style="width:auto;margin:0 12px 0 0;min-height:44px" data-a="tonwahl">Laden</button>';
   e.innerHTML=h;listeTakt(p)}
@@ -442,7 +505,7 @@ function listeTakt(p){
   Array.prototype.forEach.call(l.children,function(b,i){var an=i===j;if(an!==b.classList.contains("an")){b.classList.toggle("an",an);if(an&&!au.paused&&b.scrollIntoView)b.scrollIntoView({block:"nearest",behavior:"smooth"})}})}
 function spielerTakt(){
   var p=P(),z=$("pz"),k=$("mk");if(!p||!z)return;
-  z.textContent=mmss(zeitJetzt());listeTakt(p);
+  z.textContent=mmss(zeitJetzt());listeTakt(p);var q=$("plin");if(q&&q.style&&au.duration)q.style.width=(100*zeitJetzt()/au.duration)+"%";
   if(!k||!k.children)return;
   var j=markeAn(p);
   Array.prototype.forEach.call(k.children,function(b,i){var an=i===j;if(an!==b.classList.contains("an")){b.classList.toggle("an",an);if(an&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}})}
@@ -540,7 +603,7 @@ function name(p){return p.band+(p.song?" – "+p.song:"")}
 function zeig(){
   var p=P();kopf(p);
   var mitTon=p&&(tonInfo(p)||marken(p).length);if(ui.tab==="ton"&&!mitTon)ui.tab="shots";
-  $("nav").innerHTML=p?[["shots","Shots"]].concat(mitTon?[["ton","Playback"]]:[],[["check","Checkliste"],["zeit","Ablauf"],["mehr","Drehs"]]).map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+IC[t[0]]+t[1]+"</button>"}).join(""):"";
+  $("nav").innerHTML=p?[["shots","Shots"]].concat(mitTon?[["ton","Playback"]]:[],[["check","Checkliste"],["zeit","Ablauf"],["mehr","Drehs"]]).map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+IC[t[0]]+"<span>"+t[1]+"</span></button>"}).join(""):"";
   $("nav").style.display=p?"":"none";
   $("inhalt").innerHTML=!p?startseite():ui.tab==="shots"?shots(p):ui.tab==="check"?check(p):ui.tab==="zeit"?ablauf(p):ui.tab==="ton"?tonSeite(p):drehs(p);
   spielerZeig();
@@ -550,14 +613,15 @@ function kopf(p){
   if(!p){$("kopf").innerHTML='<div class="top"><h1>Dreh</h1></div>';return}
   var a=stand(p),h='<div class="top"><div class="tt">'+(p.song||p.date?'<span class="ov">'+esc(p.song?p.band:"")+(p.song&&p.date?" · ":"")+(p.date?tag(p.date).slice(0,-4):"")+"</span>":"")+"<h1>"+esc(p.song||p.band)+"</h1></div>"+syncPunkt();
   if(ui.tab==="shots"){
-    h+='<span class="zahl" aria-label="'+a.ok+" von "+a.n+' abgehakt"><b>'+a.ok+"</b><i>von "+a.n+"</i>"+(a.pf?"<em>★ "+a.pfOk+"/"+a.pf+"</em>":"")+'</span></div><div class="streifen">';
+    h+='<span class="zahl" aria-label="'+a.ok+" von "+a.n+' abgehakt"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="r0" cx="22" cy="22" r="19"/><circle class="r1" cx="22" cy="22" r="19" stroke-dasharray="'+(a.n?119.4*a.ok/a.n:0)+' 119.4"/></svg><b>'+a.ok+"</b><i>von "+a.n+"</i>"+(a.pf?"<em>★ "+a.pfOk+"/"+a.pf+"</em>":"")+'</span></div><div class="streifen">';
     L(p).bloecke.forEach(function(b,i){var s=b.shots.filter(function(x){return!x.schritt}),o=s.filter(function(x){return p.done[x.key]}).length;if(!s.length)return;
       h+='<button data-a="spring" data-v="'+i+'" style="flex:'+s.length+'" aria-label="Zu '+esc(b.titel)+", "+o+" von "+s.length+'"><i><b style="width:'+(100*o/s.length)+'%"></b></i></button>'});
     h+='</div><div class="filter">'+[["alle","Alle"],["offen","Offen"],["pflicht","Nur Pflicht ★"]].map(function(f){return'<button data-a="filter" data-v="'+f[0]+'" aria-pressed="'+(ui.filter===f[0])+'">'+f[1]+"</button>"}).join("")+"</div>"
   }else h+="</div>";
   $("kopf").innerHTML=h}
+var NX=null;
 function shots(p){
-  var h="",da=0;
+  var h="",da=0;NX=null;L(p).bloecke.forEach(function(b){b.shots.forEach(function(x){if(NX===null&&!x.schritt&&!p.done[x.key])NX=x.key})});
   L(p).bloecke.forEach(function(b,i){
     var alle=b.shots.filter(function(s){return!s.schritt}),ok=alle.filter(function(s){return p.done[s.key]}).length,
     offen=alle.filter(function(s){return s.pf&&!p.done[s.key]}).length,pf=alle.filter(function(s){return s.pf}).length,
@@ -573,7 +637,7 @@ function shots(p){
 function shot(p,s){
   var ok=p.done[s.key],m=p.meta[s.key]||{},n=[];
   if(m.t)n.push(m.t+(m.t===1?" Take":" Takes"));if(m.b)n.push("bester: "+m.b);if(m.n)n.push(m.n);
-  return'<div class="z'+(s.pf?" pf":"")+(ok?" ok":"")+(s.schritt?" schritt":"")+'"><button class="hak" role="checkbox" aria-checked="'+!!ok+'" data-a="shot" data-v="'+esc(s.key)+'"><span class="box">'+IC.hak+'</span><span class="txt">'+
+  return'<div class="z'+(s.pf?" pf":"")+(ok?" ok":"")+(s.key===NX?" nx":"")+(s.schritt?" schritt":"")+'"><button class="hak" role="checkbox" aria-checked="'+!!ok+'" data-a="shot" data-v="'+esc(s.key)+'"><span class="box">'+IC.hak+'</span><span class="txt">'+
   (s.pb?'<span class="pb">▶ '+s.pb+"</span>":"")+'<span class="ti">'+(s.pf?"★ ":"")+esc(s.titel)+"</span>"+
   (s.tech||s.bild?'<span class="de">'+(s.tech?'<span class="mm">'+esc(s.tech)+"</span>":"")+(s.tech&&s.bild?"<br>":"")+esc(s.bild)+"</span>":"")+
   (n.length?'<span class="no">'+esc(n.join(" · "))+"</span>":"")+'</span></button>'+(s.pb&&(tonInfo(p)||marken(p).length)?'<button class="mehr ab" data-a="ab" data-v="'+abZeit(p,s)+'" aria-label="Playback ab '+mmss(abZeit(p,s)+.5)+' bereitstellen">'+IC.play+mmss(abZeit(p,s)+.5)+"</button>":"")+'<button class="mehr" data-a="notiz" data-v="'+esc(s.key)+'" aria-label="Notiz zu '+esc(s.titel)+'">'+IC.stift+"</button></div>"}
@@ -596,7 +660,7 @@ function drehs(p){
   var a=stand(p);
   return'<section><h2>Protokoll</h2><p class="hin" style="margin-top:4px">'+a.ok+" von "+a.n+" Einstellungen abgehakt. Das Protokoll enthält Uhrzeiten, Takes und deine Notizen für den Schnitt.</p>"+'<button class="kn" data-a="protokoll">Protokoll teilen</button></section>'+tonFeld(p)+
   '<section><div class="kopf"><h2>Deine Drehs</h2></div><div class="karte">'+db.projs.map(function(x){var s=stand(x);return'<div class="dreh"><button data-a="wahl" data-v="'+x.id+'"'+(x.id===p.id?' class="an"':"")+'><span class="ti">'+esc(name(x))+'</span><span class="de">'+(x.date?tag(x.date)+" · ":"")+s.ok+" von "+s.n+' Einstellungen</span></button></div>'}).join("")+"</div></section>"+
-  '<section><h2>Neuer Dreh</h2><p class="hin" style="margin-top:4px">Bei gleicher Band und gleichem Titel wird die Liste ersetzt. Häkchen und Notizen unveränderter Zeilen bleiben.</p>'+importfeld()+"</section>"+syncFeld()+
+  '<section><h2>Neuer Dreh</h2><p class="hin" style="margin-top:4px">Bei gleicher Band und gleichem Titel wird die Liste ersetzt. Häkchen und Notizen unveränderter Zeilen bleiben.</p>'+importfeld()+"</section>"+syncFeld()+'<section><h2>Anzeige</h2><p class="hin" style="margin-top:4px">'+(HELL?"Hell, für die Sonne draußen.":"Dunkel.")+' Gilt nur für dieses Handy.</p><button class="kn leise" data-a="hell">'+(HELL?"Auf Dunkel umschalten":"Auf Hell umschalten")+"</button></section>"+
   '<section><h2>'+esc(name(p))+'</h2><label for="pdatum">Drehtag ändern</label><input type="date" id="pdatum" value="'+esc(p.date||"")+'"><button class="kn leise" data-a="reset">Alle Häkchen zurücksetzen</button><button class="kn weg" data-a="loeschen">Diesen Dreh löschen</button></section>'+
   (speicherOk?"":'<p class="warn" style="margin-top:20px">Dieses Gerät speichert gerade nichts. Häkchen gehen beim Schließen verloren.</p>')}
 
@@ -673,6 +737,7 @@ document.addEventListener("click",function(ev){
   if(a==="zu"){$("blatt").close();return}
   if(a==="ab"){stell(+v,e.classList.contains("ab"));return}
   if(a==="pl"){if(au.paused)start();else stopp();return}
+  if(a==="hell"){HELL=!HELL;try{localStorage.setItem("drehapp_hell",HELL?"1":"0")}catch(x){}hellSetz();zeig();return}
   if(a==="tonwahl"){$("tondatei").value="";$("tondatei").click();return}
   if(a==="tonentf"){if(confirm("Playback bei „"+name(p)+"“ entfernen? Es verschwindet auch am anderen Handy."))tonEntf();return}
   if(a==="protokoll"){teilen();return}
